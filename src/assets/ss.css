@@ -1,0 +1,71 @@
+/* === react-phone-input-2 overrides — put this at bottom of global CSS === */
+
+/* main input box */
+.react-tel-input .form-control,
+.react-tel-input input.form-control {
+  width: 1200% !important;
+  background: #FAF9F9 !important;
+  border: 1px solid #E5E5E5 !important;
+  border-radius: 50px !important;
+  padding: 14px 48px !important; /* extra left padding for flag */
+  color: #5F5F5F !important;
+  font-size: 14px !important;
+  box-shadow: none !important;
+}
+
+/* container wrapper (so it behaves like full width block) */
+.react-tel-input {
+  width: 200% !important;
+  display: block !important;
+}
+
+/* selected-flag area (flag + arrow) */
+ 
+.react-tel-input .flag-dropdown,
+.react-tel-input .selected-flag {
+  background: transparent !important;
+  border: none !important;
+  height: 100% !important;
+  
+  padding-left: 14px !important; /* align flag nicely */
+  padding-right: 10px !important;
+  box-shadow: none !important;
+}
+
+/* adjust the little flag image */
+.react-tel-input .flag {
+  transform: scale(0.95) !important;
+  margin-top: -2px !important;
+}
+
+/* dropdown list (country list) */
+.react-tel-input .country-list {
+  max-height: 280px !important;
+  overflow: auto !important;
+  color: #000 !important;
+}
+
+/* When react-phone-input-2 renders different structure, be safe */
+.react-tel-input .form-control:focus {
+  outline: none !important;
+  box-shadow: none !important;
+  border-color: #E5E5E5 !important;
+}
+
+
+.react-tel-input {
+  z-index: 20000 !important;
+}
+.react-tel-input .country-list {
+  z-index: 9999 !important;
+}
+
+ 
+.wide-dropdown {
+  width: 1000px !important;  /* Increase width here */
+  max-height: 300px;        /* Optional: scroll visible */
+}
+
+.wide-dropdown .search-box {
+  width: 100% !important;   /* Make search bar full width */
+}
