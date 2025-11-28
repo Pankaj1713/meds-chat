@@ -4,7 +4,7 @@ import { Formik } from "formik";
 import * as Yup from "yup";
 import { useNavigate } from 'react-router-dom';
 import {  uploadFile } from '../../services/Admin/adminServices.js';
-import toast from 'react-hot-toast';
+import {toast} from 'react-toastify';
 import { kycUpload } from '../../services/Auth/AuthServices';
  
 
@@ -17,6 +17,8 @@ const validationSchema = Yup.object({
 });
 
 
+
+
 const KycDoc = () => {
 
   const [previews, setPreviews] = useState({
@@ -26,6 +28,12 @@ const KycDoc = () => {
     cancelledChequeDocument: null,
   });
 const navigate = useNavigate();
+const [uploading, setUploading] = useState({
+  drugLicenseDocument: false,
+  gstDocument: false,
+  pharmacyStorefrontImage: false,
+  cancelledChequeDocument: false,
+});
 
 
 
@@ -45,6 +53,8 @@ const navigate = useNavigate();
       try {
           const file = e.target.files[0];
            const formData = new FormData();
+
+           setUploading(prev => ({ ...prev, [field.name]: true }));
                       formData.append("files", file);
                      const res = await uploadFile(formData)
                    
@@ -56,7 +66,10 @@ const navigate = useNavigate();
                     
       } catch (error) {
         console.error("Error handling file change:", error);
-      }
+      }finally {
+    // ❗ stop loader
+    setUploading(prev => ({ ...prev, [field.name]: false }));
+  }
   }
 
 
@@ -133,30 +146,33 @@ return (
                     htmlFor={field.name}
                     className="flex flex-col items-center justify-center h-32 border border-[#E5E5E5] rounded-xl cursor-pointer bg-[#FAF9F9] hover:bg-[#F3F3F3] transition"
                   >
+
+
                       {/* Preview */}
-                    {previews[field.name] ? (
-                      previews[field.name] === "PDF" ? (
-                        <div className="flex flex-col items-center justify-center">
-                          <FaFilePdf className="text-3xl text-red-500" />
-                          <span className="text-[12px] text-[#444] mt-1">
-                            PDF Uploaded
-                          </span>
-                        </div>
-                      ) : (
-                        <img
-                          src={previews[field.name]}
-                          alt="preview"
-                          className="w-full h-full object-cover rounded-xl"
-                        />
-                      )
-                    ) : (
-                      <FaPlus className="text-xl text-[#5F5F5F]" />
-                    )}
+                   {uploading[field?.name] ? (
+  <div className="flex flex-col items-center justify-center">
+    <span className="loader border-2 border-gray-500 border-t-transparent rounded-full w-6 h-6 animate-spin"></span>
+    <span className="text-[12px] text-[#444] mt-1">Uploading...</span>
+  </div>
+) : previews[field.name] ? (
+  previews[field.name] === "PDF" ? (
+    <div className="flex flex-col items-center justify-center">
+      <FaFilePdf className="text-3xl text-red-500" />
+      <span className="text-[12px] text-[#444] mt-1">PDF Uploaded</span>
+    </div>
+  ) : (
+    <img src={previews[field.name]} className="w-full h-full object-cover rounded-xl" />
+  )
+) : (
+  <FaPlus className="text-xl text-[#5F5F5F]" />
+)}
+
                   </label>
 
                  <input
                     id={field.name}
                     type="file"
+                    disabled={Object.values(uploading).includes(true)} 
                     className="hidden"
                     accept={field.name === "gstDocument" ? ".pdf" : "image/*, .pdf"}
                     onChange={(e) => {
@@ -172,6 +188,7 @@ return (
 
               <button
                 type="submit"
+                
                 disabled={isSubmitting}
                 className={`text-white text-[14px] p-4 rounded-[100px] w-full transition ${
                   isSubmitting ? "bg-gray-400 cursor-not-allowed" : "bg-[#298E9E]"

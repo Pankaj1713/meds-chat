@@ -1,10 +1,11 @@
 import React from "react";
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
-import toast from "react-hot-toast";
+ 
 import { useEffect } from "react";
 import { addBankDetails, getBankDetails } from "../../services/Admin/adminServices"; // API function
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 
 const BankDetailsForSettlement = () => {
 const navigate=useNavigate();
@@ -44,7 +45,8 @@ const handleSubmit = async (values, { setSubmitting, resetForm }) => {
       await updateBankDetails(values);
       toast.success("Bank details updated successfully!");
     } else {
-      toast.error("Failed to save bank details");
+      console.error("Error adding bank details:", error);
+      toast.error(error?.response?.data?.message || "An error occurred. Please try again.");
     }
   } finally {
     setSubmitting(false);
