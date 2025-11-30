@@ -8,6 +8,8 @@ export const KYC="/pharmacy/kyc";
 
 export const ORDERS="/pharmacy/orders";
 export const COUPONS="/pharmacy/coupon";
- 
+ export const DASHBOARD="/pharmacy/dashboard";
+
+
 
 

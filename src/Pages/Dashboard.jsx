@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+import {  getDashboard } from "../../services/Admin/adminServices";
 
 const Dashboard = () => {
   const orders = [
@@ -53,6 +54,27 @@ const Dashboard = () => {
     action: "/eye.svg",
   },
 ];
+const [da,setDa]=useState({
+  order:"",
+  medicines:""
+})
+
+const datas = async()=>{
+
+  try {
+    const res = await getDashboard()
+    console.log("res",res?.data?.orders)
+setDa({
+  order:res?.data?.orders,
+  medicines:res?.data?.medicines,
+})
+  } catch (error) {
+    console.log(error)
+  }
+}
+useEffect(()=>{
+datas()
+},[])
   return (
     <>
       <div className="bg-[#FAF9F9] px-5 py-5 flex flex-col gap-5">
@@ -110,7 +132,7 @@ const Dashboard = () => {
               </div>
 
               <div className="text-[#1E1E1E] text-[24px] font-semibold text-center mt-2">
-                389
+                {da?.medicines}
               </div>
               <div className="text-[#5F5F5F] text-[16px] font-regular text-center">
                 Medicines Available
@@ -152,7 +174,7 @@ const Dashboard = () => {
               <div className="flex w-full justify-between bg-[#6AD39D1A] p-2 rounded-[12px]">
                 <div className="flex gap-3 items-center  w-full ">
                   <div className="text-[20px] font-bold text-[#FFFFFF] bg-[#6AD39D] rounded-[12px] px-3 py-2">
-                    25
+                 {da?.order}
                   </div>
                   <div className="text-[#1E1E1E] text-[16px] font-semibold">
                     New Orders

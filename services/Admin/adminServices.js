@@ -1,5 +1,5 @@
 import axiosInstance from "../AxiosInstance";
-import { MEDICINES, BANKING_DETAILS, PROFILE,CATEGORIES, FILES, KYC, ORDERS, COUPONS  } from "../../services/Admin/adminEndPoints";
+import { MEDICINES, BANKING_DETAILS, PROFILE,CATEGORIES, FILES, KYC, ORDERS, COUPONS, DASHBOARD  } from "../../services/Admin/adminEndPoints";
 import Cookies from "js-cookie";
 import { toast } from "react-toastify";
 
@@ -270,6 +270,19 @@ export const updateCouponid = async (data) => {
     return response.data;
   } catch (error) {
     console.error("Error updating bank details:", error.response || error);
+    throw error;
+  }
+};
+
+
+
+
+export const getDashboard = async () => {
+  try {
+    const response = await axiosInstance.get(`${DASHBOARD}`);
+    return response.data;
+  } catch (error) {
+    console.error("Error dashboard details:", error.response || error);
     throw error;
   }
 };
