@@ -31,9 +31,9 @@ export const updatePharmacyProfile = async (data) => {
 };
 
 // ✅ Get all medicines
-export const getMedicines = async (page) => {
+export const getMedicines = async (page,search) => {
   try {
-    const response = await axiosInstance.get(`${MEDICINES}?page=${page}&limit=${10}`);
+    const response = await axiosInstance.get(`${MEDICINES}?page=${page}&limit=${10}&search=${search}`);
     return response.data;
   } catch (error) {
     console.error("Error fetching medicines:", error);
@@ -187,9 +187,9 @@ export const uploadFile = async (data) => {
 
 
 //orders  
-export const getOrders = async (data) => {
+export const getOrders = async (page,search) => {
   try {
-    const response = await axiosInstance.get(ORDERS, data);
+    const response = await axiosInstance.get(`${ORDERS}?page=${page}&limit=${10}&search=${search}`);
     return response.data;
   } catch (error) {
     console.error("Error updating bank details:", error.response || error);
@@ -222,9 +222,9 @@ export const cancelOrder = async (data) => {
 
 
 //coupons
-export const getCoupon = async (currentPage) => {
+export const getCoupon = async (currentPage,search) => {
   try {
-    const response = await axiosInstance.get(`${COUPONS}?page=${currentPage}&limit=10`); 
+    const response = await axiosInstance.get(`${COUPONS}?page=${currentPage}&limit=${10}&search=${search}`); 
     console.log("✅ Coupons fetched:");
     return response.data;
   } catch (error) {

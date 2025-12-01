@@ -4,6 +4,7 @@ import * as Yup from "yup";
 import { addNewMedicines, getCategories, getMedicineById, updateMedicines, uploadFile } from "../../services/Admin/adminServices";
 import { toast } from "react-toastify";
 import { useNavigate, useParams } from "react-router-dom";
+import { ThreeDots } from "react-loader-spinner";
 
 
 const MedAddMedicines = () => {
@@ -12,7 +13,7 @@ const MedAddMedicines = () => {
  const { id } = useParams();
  const navigate=useNavigate();
  const [uploading, setUploading] = useState(false);
-
+const [loading,setLaoding]=useState(false)
   // Handle file preview
 //  const handleFileSelect = (e, setFieldValue,currentFiles)=> {
 // const selected = Array.from(e.target.files);
@@ -57,7 +58,10 @@ useEffect(() => {
   if (!id) return; // add mode
 
   const fetchData = async () => {
-    const res = await getMedicineById(id);
+  
+ try {
+    setLaoding(true)
+     const res = await getMedicineById(id);
     const med = res?.data;
 
     setPreviewImages(med.images); // show existing preview
@@ -72,6 +76,12 @@ useEffect(() => {
       howToUse: med.howToUse,
       images: med.images   // old URLs, not files
     });
+ } catch (error) {
+  console.log(error)
+ }
+ finally{
+  setLaoding(false)
+ }
   };
 
   fetchData();
@@ -138,6 +148,19 @@ setUploading(true);
   setFieldValue("images", updatedFormikImages);
 };
 
+
+  if (loading) {
+    return     <div className="flex justify-center items-center py-10 w-full">
+                <ThreeDots
+                  height="60"
+                  width="60"
+                  radius="9"
+                  visible={true}
+                  ariaLabel="loading"
+                  color="#298E9E"
+                />
+              </div>
+  }
   return (
     <div>
    <h1  className="text-3xl font-semibold text-gray-800 mb-6 margin  ">

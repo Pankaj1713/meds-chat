@@ -4,6 +4,8 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { getOrders } from "../../services/Admin/adminServices";
 import Pagination from "../components/Pagiantion";
 import { ThreeDots } from "react-loader-spinner";
+import { useDispatch, useSelector } from "react-redux";
+import { setSearchQuery } from "../store/searchSlice";
 const Orders = () => {
   const [activeTab, setActiveTab] = useState("Pending");
   const navigate = useNavigate();
@@ -13,10 +15,12 @@ const Orders = () => {
    const [itemsPerPage, setItemsPerPage] = useState(10);
     const [totalItems, setTotalItems] = useState(0);
       const [loading, setLoading] = useState(false);
+      const query = useSelector((state) => state.search.query);
+const dispatch = useDispatch();
 const fetchOrders=async()=>{
   try {
          setLoading(true);
-    const res = await getOrders();
+    const res = await getOrders(currentPage,query);
     console.log("✅ Fetched Orders:", );
     setOrders(res?.data?.orders)
     setTotalItems(res?.data?.count || 0);
@@ -31,10 +35,16 @@ useEffect(() => {
 
   fetchOrders();
 } 
-, []);
-  
+, [currentPage,query]);
+    useEffect(() => {
+    
+   dispatch(setSearchQuery(""));
+     
+    }, []);
 
 const totalPages = Math.ceil(totalItems / itemsPerPage);
+ 
+
 
 
   return (
@@ -111,7 +121,8 @@ const totalPages = Math.ceil(totalItems / itemsPerPage);
          </td>
        </tr>
   ): <tbody>
-      {orders?.map((order, index) => (
+
+ {orders?.length > 0 ?orders?.map((order, index) => (
         <tr
           key={order.id}
           className={`hover:bg-[#F8F8F8] ${
@@ -135,7 +146,9 @@ const totalPages = Math.ceil(totalItems / itemsPerPage);
             />
           </td>
         </tr>
-      ))}
+      )):<div className="p-5 text-[#298E9E]">no data found</div> }
+
+       
     </tbody>}
 
 

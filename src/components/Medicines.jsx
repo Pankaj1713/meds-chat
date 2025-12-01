@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { getMedicines } from "../../services/Admin/adminServices"; // ✅ import service
 import Pagination from "./Pagiantion";
 import { ThreeDots } from "react-loader-spinner";
+import { useDispatch, useSelector } from "react-redux";
+import { setSearchQuery } from "../store/searchSlice";
 
 const Medicines = () => {
   const navigate = useNavigate();
@@ -12,11 +14,13 @@ const Medicines = () => {
   const [currentPage, setCurrentPage] = useState(0);
    const [itemsPerPage, setItemsPerPage] = useState(10);
     const [totalItems, setTotalItems] = useState(0);
+         const query = useSelector((state) => state.search.query);
+const dispatch = useDispatch();
   useEffect(() => {
     const fetchMedicines = async () => {
       try {
         setLoading(true);
-        const data = await getMedicines(currentPage); // page 0, limit 10
+        const data = await getMedicines(currentPage,query); // page 0, limit 10
         setTotalItems(data.data.count || 0);
         const formattedMedicines = data.data.medicines.map((med, index) => ({
           id: index + 1,
@@ -37,7 +41,14 @@ const Medicines = () => {
     };
 
     fetchMedicines();
-  }, [currentPage]);
+  }, [currentPage,query]);
+
+
+    useEffect(() => {
+      
+     dispatch(setSearchQuery(""));
+       
+      }, []);
 
   const filteredOrders = medicines; // ✅ replace static orders with API data
   const totalPages = Math.ceil(totalItems / itemsPerPage);
@@ -106,6 +117,8 @@ const Medicines = () => {
       </td>
     </tr>
               ) : (
+
+                
                 filteredOrders.map((order, index) => (
                   <tr
                     key={order.id}

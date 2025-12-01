@@ -1,12 +1,24 @@
 import { FiMenu } from "react-icons/fi";
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
-
+import debounce from "lodash.debounce";
+import { setSearchQuery } from "../store/searchSlice";
+import { useDispatch } from "react-redux";
 export default function Header({ onMenuClick }) {
   const navigate = useNavigate();
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const menuRef = useRef(null);
+
+const dispatch = useDispatch();
+  // Close menu when clicking outside
+
+  const debouncedSearch = useCallback(
+  debounce((value) => {
+    dispatch(setSearchQuery(value));
+  }, 400), // delay = 400ms
+  []
+);
 
   // Close menu when clicking outside
   useEffect(() => {
@@ -36,11 +48,12 @@ export default function Header({ onMenuClick }) {
 
           {/* 👇 Search bar hidden on small screens */}
           <div className="relative w-full hidden md:block">
-            <input
-              type="text"
-              placeholder="Search here..."
-              className="w-full py-2 pr-10 pl-4 text-[14px] text-[#5F5F5F] font-normal border border-[#E5E5E5] rounded-[50px] bg-[#FAF9F9] focus:outline-none"
-            />
+           <input
+  type="text"
+  placeholder="Search here..."
+  className="w-full py-2 pr-10 pl-4 text-[14px] text-[#5F5F5F] font-normal border border-[#E5E5E5] rounded-[50px] bg-[#FAF9F9] focus:outline-none"
+    onChange={(e) => debouncedSearch(e.target.value)}
+/>
             <i className="fa-solid fa-magnifying-glass absolute right-4 top-1/2 -translate-y-1/2 text-[#5F5F5F]"></i>
           </div>
         </div>

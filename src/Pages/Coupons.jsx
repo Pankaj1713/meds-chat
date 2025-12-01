@@ -6,6 +6,8 @@ import { EllipsisMenu } from "../components/EllipsisMenu";
 import Pagination from "../components/Pagiantion";
 import { ThreeDots } from "react-loader-spinner";
 import { toast } from "react-toastify";
+import { useDispatch, useSelector } from "react-redux";
+import { setSearchQuery } from "../store/searchSlice";
 const Coupons = () => {
   const navigate = useNavigate();
   const [coupon,setCoupon]=useState()
@@ -14,11 +16,14 @@ const Coupons = () => {
     active:0,
     inactive:0
   })
+
+    const query = useSelector((state) => state.search.query);
+const dispatch = useDispatch();
   const getCoupons = async() => {
     try {
       setLoading(true);
        
-       const res =await getCoupon(currentPage);
+       const res =await getCoupon(currentPage,query);
        console.log({res});
        
        setCoupon(res?.data?.coupons)
@@ -39,7 +44,13 @@ const Coupons = () => {
         const [totalItems, setTotalItems] = useState(0);
 useEffect(() => {   
   getCoupons();
-}, [currentPage])
+}, [currentPage,query])
+
+  useEffect(() => {
+      
+     dispatch(setSearchQuery(""));
+       
+      }, []);
 const formatDate = (date) => {
   if (!date) return "";
   const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
