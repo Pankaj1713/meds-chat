@@ -42,8 +42,10 @@ const AddCoupon = () => {
     validTo: false,
     discountPercent: "",
     minOrderValue: "", 
+    title:""
   });
 const couponSchema = Yup.object({
+  title: Yup.string().required("Title is required"),
   couponCode: Yup.string().required("Coupon code is required"),
   validFrom: Yup.date().required("Start date is required"),
   validTo: Yup.date()
@@ -71,6 +73,7 @@ try {
  
     // setPreviewImages(med.images); // show existing preview
     setInitialValues({
+      title:med?.title,
       couponId: med?._id,
       couponCode: med?.couponCode,
       validFrom: med?.validFrom ? med.validFrom.split("T")[0] : "",
@@ -163,6 +166,24 @@ const handleSubmit = async (values,{resetForm}) => {
         {({ resetForm }) => (
           <Form>
             <div className="flex flex-col gap-5">
+
+
+
+
+
+<div className="flex flex-col gap-3">
+                <label className="text-[14px] font-semibold">Coupon Title</label>
+                <Field
+                  name="title"
+                  placeholder="Coupon Title"
+                  className="border bg-[#FAF9F9] border-[#E5E5E5] rounded-[50px] font-medium p-4 text-[16px] text-[#5F5F5F]"
+                />
+                <ErrorMessage
+                  name="title"
+                  component="p"
+                  className="text-red-500 text-sm"
+                />
+              </div>
               {/* Coupon Code */}
               <div className="flex flex-col gap-3">
                 <label className="text-[14px] font-semibold">Coupon Code</label>

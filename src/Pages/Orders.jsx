@@ -132,7 +132,7 @@ const totalPages = Math.ceil(totalItems / itemsPerPage);
           }`}
         >
           <td className="px-4 py-3 text-[16px] text-[#5F5F5F]">{index+1}</td>
-          <td className="px-4 py-3 text-[16px] text-[#5F5F5F]">{order?.address?.name}</td>
+          <td className="px-4 py-3 text-[16px] text-[#5F5F5F]">{order?.user?.name ? order?.user?.name :"_"}</td>
           <td className="px-4 py-3 text-[16px] text-[#5F5F5F]">{order?._id}</td>
           <td className="px-4 py-3 text-[16px] text-[#5F5F5F]">{new Date(order?.createdAt).toLocaleString()}</td>
           <td className="px-4 py-3 text-[16px] text-[#5F5F5F]">{order?.items?.length}</td>

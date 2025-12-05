@@ -81,7 +81,7 @@ const dispatch = useDispatch();
             onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
             ref={menuRef}
           >
-            <span className="text-[16px] font-regular">{title}</span>
+            <span className="text-[16px] font-regular">{title ? title :"Pharmacy"}</span>
             <img src="/profile.svg" alt="Profile" />
 
             {/* Dropdown Menu */}

@@ -32,7 +32,7 @@ useEffect(() => {
         const res = await loginPharmacy(values);  
          dispatch(
         loginSuccess({
-          user: res?.data?.pharmacy?.contactPersonName,
+          user: res?.data?.pharmacy?.pharmacyName,
           token: res?.data?.token,
         })
       );

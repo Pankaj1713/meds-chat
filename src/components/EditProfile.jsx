@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useFormik } from "formik";
 import { getPharmacyProfile, updatePharmacyProfile, uploadFile } from "../../services/Admin/adminServices";
-import toast from "react-hot-toast";
+import {toast }from "react-toastify";
 
 const EditProfile = () => {
   const [profileImage, setProfileImage] = useState(null);
@@ -24,10 +24,31 @@ const EditProfile = () => {
     onSubmit: async (values) => {
       console.log("Submitting form with values:", values);
   try {
+
+     
+   let streetAddress = "";
+    let city = "";
+    let state = "";
+    let pincode = "";
+
+    if (values.address) {
+      const parts = values.address.split(",");
+      streetAddress = parts[0]?.trim() || "";
+      city = parts[1]?.trim() || "";
+      const stateParts = parts[2]?.trim().split("-");
+      state = stateParts?.[0]?.trim() || "";
+      pincode = stateParts?.[1]?.trim() || "";
+    }
+
     const payload = {
       pharmacyName: values.name,
       contactPersonName: values.contactPerson || "",
- 
+  address: {
+        streetAddress,
+        city,
+        state,
+        pincode
+      },
       pharmacyOpenTime: values.openTime,
       pharmacyCloseTime: values.closeTime,
       
@@ -37,7 +58,7 @@ const EditProfile = () => {
     };
 
     const res = await updatePharmacyProfile(payload);
-    console.log("✅ Updated profile response:", res);
+  fetchProfile();
     toast.success("Profile updated successfully!");
   } catch (error) {
     console.error("❌ Update profile error:", error);
@@ -46,9 +67,6 @@ const EditProfile = () => {
 }
 
   });
-
-  // ✅ Load pharmacy profile on mount
-  useEffect(() => {
   const fetchProfile = async () => {
     try {
       const res = await getPharmacyProfile();
@@ -65,7 +83,7 @@ const EditProfile = () => {
         closeTime: pharmacy.pharmacyCloseTime || "",
         image: pharmacy.image,   // set if API returns images
         licenseImage: pharmacy.drugLicenseDocument,   // set if API returns images
-        gstImage: pharmacy.gstDocumentw,       // set if API returns images
+        gstImage: pharmacy.gstDocument,       // set if API returns images
         licenseNumber: pharmacy.drugLicenseNumber || "",
         contactPerson: pharmacy.contactPersonName || "",
         position: pharmacy.position || "",
@@ -79,6 +97,9 @@ const EditProfile = () => {
       console.error("Error fetching profile:", error);
     }
   };
+  // ✅ Load pharmacy profile on mount
+  useEffect(() => {
+
   fetchProfile();
 }, []);
 
@@ -217,14 +238,16 @@ https://api.meds15.com${filePath}`));
 {/* Address */}
 <div className="flex flex-col gap-2">
   <label className="text-[14px] font-semibold">Complete Address</label>
-  <textarea
-    name="address"
-    placeholder="Complete Address"
-    rows="4"
-    value={formik.values.address}
-    readOnly
-    className="border bg-[#FAF9F9] border-[#E5E5E5] rounded-[20px] p-4 text-[16px] text-[#5F5F5F] resize-none cursor-not-allowed"
-  ></textarea>
+<textarea
+  name="address"
+    placeholder="Street Address, City, State - Pincode"
+  
+  rows="4"
+  value={formik.values.address}
+  onChange={formik.handleChange}
+  className="border bg-[#FAF9F9] border-[#E5E5E5] rounded-[20px] p-4 text-[16px] text-[#5F5F5F] resize-none"
+/>
+
 </div>
 
 

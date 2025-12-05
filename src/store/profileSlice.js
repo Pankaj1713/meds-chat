@@ -15,7 +15,7 @@ const profileSlice = createSlice({
   initialState,
   reducers: {
     loginSuccess: (state, action) => {
-      state.user = action.payload.user;
+      state.user = action.payload.user ||"pharmacy";
       state.token = action.payload.token;
       state.isAuthenticated = true;
     },

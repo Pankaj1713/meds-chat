@@ -139,6 +139,9 @@ return (
               <th className="text-[16px] font-semibold px-4 py-3 text-left border-b border-[#E5E5E5]">
                 #
               </th>
+                <th className="text-[16px] font-semibold px-4 py-3 text-left border-b border-[#E5E5E5]">
+                Coupon Title
+              </th>
               <th className="text-[16px] font-semibold px-4 py-3 text-left border-b border-[#E5E5E5]">
                 Coupon Code
               </th>
@@ -197,6 +200,9 @@ return (
       >
         <td className="px-4 py-3 text-[16px] text-[#5F5F5F]">
           {index + 1 + currentPage * itemsPerPage}
+        </td>
+           <td className="px-4 py-3 text-[16px] text-[#5F5F5F]">
+          {coupon?.title}
         </td>
         <td className="px-4 py-3 text-[16px] text-[#5F5F5F]">
           {coupon?.couponCode}
