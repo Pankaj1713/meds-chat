@@ -2,12 +2,15 @@ import React, { useEffect, useState } from "react";
 import { useFormik } from "formik";
 import { getPharmacyProfile, updatePharmacyProfile, uploadFile } from "../../services/Admin/adminServices";
 import {toast }from "react-toastify";
+import { useDispatch, useSelector } from "react-redux";
+import { loginSuccess } from "../store/profileSlice";
 
 const EditProfile = () => {
   const [profileImage, setProfileImage] = useState(null);
   const [licenseImage, setLicenseImage] = useState(null);
+ const title = useSelector((state) => state?.auth?.user);
   const [gstImage, setGstImage] = useState(null);
-
+const dispatch=useDispatch()
   // ✅ Formik setup
   const formik = useFormik({
     initialValues: {
@@ -58,8 +61,16 @@ const EditProfile = () => {
     };
 
     const res = await updatePharmacyProfile(payload);
+    console.log("dara",res?.data?.pharmacy?.pharmacyName)
+   dispatch(
+  loginSuccess({
+    user: res?.data?.pharmacy?.pharmacyName,
+  })
+);
+
   fetchProfile();
     toast.success("Profile updated successfully!");
+
   } catch (error) {
     console.error("❌ Update profile error:", error);
     toast.error("Failed to update profile");
@@ -67,6 +78,8 @@ const EditProfile = () => {
 }
 
   });
+
+  console.log("prig",title)
   const fetchProfile = async () => {
     try {
       const res = await getPharmacyProfile();
