@@ -10,10 +10,10 @@ import { loginSuccess } from "../store/profileSlice";
 
 const Login = () => {
   const navigate = useNavigate();
-   const dispatch = useDispatch();
-   const title = useSelector((state) => state.auth.user);
- 
-useEffect(() => {
+  const dispatch = useDispatch();
+  const title = useSelector((state) => state.auth.user);
+
+  useEffect(() => {
     const token = localStorage.getItem("bzybeToken");
     if (token) {
       navigate("/", { replace: true });
@@ -30,18 +30,18 @@ useEffect(() => {
     }),
     onSubmit: async (values) => {
       try {
-        const res = await loginPharmacy(values);  
-         dispatch(
-        loginSuccess({
-          user: res?.data?.pharmacy?.pharmacyName,
-          token: res?.data?.token,
-        })
-      );
-            if (res) {
-              console.log("Login response:", res);
-          localStorage.setItem("bzybeToken", res.data.token);  
-         
-          navigate("/"); 
+        const res = await loginPharmacy(values);
+        dispatch(
+          loginSuccess({
+            user: res?.data?.pharmacy?.pharmacyName,
+            token: res?.data?.token,
+          })
+        );
+        if (res) {
+          console.log("Login response:", res);
+          localStorage.setItem("bzybeToken", res.data.token);
+
+          navigate("/");
         } else {
           message.error(res.message || "Invalid credentials!");
         }
@@ -67,7 +67,8 @@ useEffect(() => {
           <div className="flex flex-col gap-4">
             <div className="text-[20px] font-bold">Login as Pharmacy</div>
             <div className="text-[14px] text-[#5F5F5F] font-medium">
-              Curabitur malesuada mi finibus mauris dictum porttitor. Nam hendrerit risus augue, non pellentesque neque.
+              Curabitur malesuada mi finibus mauris dictum porttitor. Nam
+              hendrerit risus augue, non pellentesque neque.
             </div>
           </div>
 
@@ -92,14 +93,16 @@ useEffect(() => {
             />
             <button
               type="submit"
-              className="text-[#FFFFFF] text-[14px] bg-[#298E9E] p-4 rounded-[100px] w-full mt-3"
+              className="text-[#FFFFFF] text-[14px] bg-[#298E9E] p-4 rounded-[100px] w-full mt-3 cursor-pointer"
             >
               Login
             </button>
           </form>
 
           <div className="flex justify-center gap-1 mt-2">
-            <div className="text-[14px] text-[#5F5F5F]">Don’t have an account?</div>
+            <div className="text-[14px] text-[#5F5F5F]">
+              Don’t have an account?
+            </div>
             <a href="/signup" className="text-[#298E9E] hover:underline">
               Sign Up
             </a>
@@ -108,7 +111,9 @@ useEffect(() => {
       </div>
 
       <div className="flex justify-center">
-        <div className="text-[14px] font-regular py-5">© 2025 Meds 15. All rights reserved</div>
+        <div className="text-[14px] font-regular py-5">
+          © 2025 Meds 15. All rights reserved
+        </div>
       </div>
     </div>
   );

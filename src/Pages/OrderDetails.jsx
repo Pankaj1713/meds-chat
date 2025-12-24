@@ -1,70 +1,80 @@
 // src/Pages/OrderDetails.jsx
 import React, { useEffect, useState } from "react";
 import AddMedicineModal from "../components/AddMedicineModal";
-import {  useNavigate, useParams } from "react-router-dom";
-import { cancelOrder, getOrderByid } from "../../services/Admin/adminServices";
+import { useNavigate, useParams } from "react-router-dom";
+import {
+  cancelOrder,
+  getOrderByid,
+  putAPI,
+} from "../../services/Admin/adminServices";
 import { toast } from "react-toastify";
 
 const OrderDetails = () => {
-  const {id}  = useParams();
+  const { id } = useParams();
   const [selectedImage, setSelectedImage] = useState(null);
   const [queryRaised, setQueryRaised] = useState(false);
   const [accepted, setAccepted] = useState(false);
-  const [packed, setPacked] = useState(false);
   const [showModal, setShowModal] = useState(false);
-  const navigate=useNavigate();
-  const handleOpenModal = () => setShowModal(true);
-  const handleCloseModal = () => setShowModal(false);
-  const [orderDetails,setOrderDetails]=useState(null);  
+  const [orderDetails, setOrderDetails] = useState(null);
   const [showDeclineModal, setShowDeclineModal] = useState(false);
   const [declineReason, setDeclineReason] = useState("");
 
+  const navigate = useNavigate();
+  const handleOpenModal = () => setShowModal(true);
+  const handleCloseModal = () => setShowModal(false);
 
-
-const fetchDetails=async()=>{
-  try{
-    const res=await getOrderByid(id); 
-    setOrderDetails(res?.data);
-      }
-      catch(err){   
-        console.error("Error fetching order details:", err);
-      }
-}
-
-useEffect(()=>{
-  fetchDetails();
-} ,[])
-
-
-
-  const handleImageChange = (event) => {
-    const file = event.target.files[0];
-    if (file) {
-      setSelectedImage(URL.createObjectURL(file));
+  const fetchDetails = async () => {
+    try {
+      const res = await getOrderByid(id);
+      setOrderDetails(res?.data);
+    } catch (err) {
+      console.error("Error fetching order details:", err);
     }
   };
 
-  const handleButtonClick = () => {
-    document.getElementById("imageUpload").click();
-  };
+  useEffect(() => {
+    fetchDetails();
+  }, []);
 
   const handleRaiseQuery = () => setQueryRaised(true);
-  const handleAccept = () => setAccepted(true);
+  // const handleAccept = async () => {
+  //   try {
+  //     await putAPI(`pharmacy/orders/accept?orderId=${id}`);
+  //     setAccepted(true);
+  //     toast.success("Order accepted successfully");
+  //     fetchDetails();
+  //   } catch (error) {
+  //     toast.error(error?.response?.data?.message || "Failed to accept order");
+  //     console.error("Error accepting order:", error);
+  //   }
+  // };
+  const handleAccept = async (items = []) => {
+    try {
+      const payload =
+        Array.isArray(items) && items.length > 0 ? { items } : undefined;
+      console.log({ payload });
+      await putAPI(`pharmacy/orders/accept?orderId=${id}`, payload);
+
+      setAccepted(true);
+      toast.success("Order accepted successfully");
+      fetchDetails();
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Failed to accept order");
+      console.error("Error accepting order:", error);
+    }
+  };
 
   const handleSubmit = async () => {
     try {
-      await cancelOrder({ ordersId: id, reason: declineReason });  
+      await cancelOrder({ ordersId: id, reason: declineReason });
       toast.success("Order declined successfully");
       setShowDeclineModal(false);
-      navigate('/orders');
-    } catch (error) { 
+      navigate("/orders");
+    } catch (error) {
       console.error("Error declining order:", error);
       toast.error(error?.response?.data?.message || "Failed to decline order");
-    } 
-  }
-
-
-
+    }
+  };
 
   return (
     <div className="flex flex-col gap-5 p-5 bg-[#FAF9F9] min-h-screen">
@@ -81,13 +91,18 @@ useEffect(()=>{
           <div className="border border-[#E5E5E5]"></div>
           <div className="flex flex-col md:flex-row justify-between px-5 py-5 items-start md:items-center gap-4">
             <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
-              <img src="/orderDetail.svg" alt="" className="w-[50px] h-[50px]" />
+              <img
+                src="/orderDetail.svg"
+                alt=""
+                className="w-[50px] h-[50px]"
+              />
               <div className="flex flex-col gap-1">
                 <div className="text-[18px] md:text-[20px] font-medium">
                   {orderDetails?.address?.name}, 7894398274
                 </div>
                 <div className="text-[#5F5F5F] text-[14px] md:text-[16px]">
-                  Home: {orderDetails?.address?.streetAddress}, {orderDetails?.address?.city}
+                  Home: {orderDetails?.address?.streetAddress},{" "}
+                  {orderDetails?.address?.city}
                 </div>
               </div>
             </div>
@@ -109,23 +124,21 @@ useEffect(()=>{
             </div>
             <div className="border border-[#E5E5E5]"></div>
 
-            {!queryRaised && (
-
-              orderDetails?.items.map((item, index) => (<div className="flex flex-col p-5 gap-2">
-                <div className="text-[14px] font-semibold flex gap-2">
-                  {item?.medicine?.name} * {item?.quantity}  <img src="/rx.svg" alt="" />
-                </div>
-                <div className="text-[#298E9E] text-[16px] font-medium">
+            {!queryRaised &&
+              orderDetails?.items.map((item, index) => (
+                <div key={index} className="flex flex-col p-5 gap-2">
+                  <div className="text-[14px] font-semibold flex gap-2">
+                    {item?.medicine?.name} * {item?.quantity}{" "}
+                    <img src="/rx.svg" alt="" />
+                  </div>
+                  <div className="text-[#298E9E] text-[16px] font-medium">
                     ${item?.medicine?.price}
+                  </div>
+                  <div className="border border-[#E5E5E5]"></div>
                 </div>
-                <div className="border border-[#E5E5E5]"></div>
-    </div>))
-         
-            
-              
-            )}
+              ))}
 
-            {accepted && (
+            {orderDetails?.status === "accepted" && (
               <div className="flex justify-center items-center p-6 sm:p-10">
                 <button
                   onClick={handleOpenModal}
@@ -137,6 +150,10 @@ useEffect(()=>{
                 <AddMedicineModal
                   open={showModal}
                   handleClose={handleCloseModal}
+                  onSubmit={(items) => {
+                    handleAccept(items);
+                    setShowModal(false);
+                  }}
                 />
               </div>
             )}
@@ -146,10 +163,12 @@ useEffect(()=>{
           <div className="w-full lg:w-1/2 bg-[#FFFFFF] p-5 flex flex-col gap-5 rounded-[16px] shadow-lg">
             <div className="bg-[#6AD39D1A] rounded-[12px] flex justify-between p-5">
               <div className="text-[#5F5F5F] text-[14px]">Your Earning</div>
-              <div className="text-[16px] font-semibold">${orderDetails?.price?.totalAmount}</div>
+              <div className="text-[16px] font-semibold">
+                ${orderDetails?.price?.totalAmount}
+              </div>
             </div>
 
-            {!accepted ? (
+            {orderDetails?.status === "pending" ? (
               <div className="flex flex-col gap-2">
                 <button
                   onClick={handleAccept}
@@ -157,7 +176,10 @@ useEffect(()=>{
                 >
                   Accept
                 </button>
-                <button  onClick={() => setShowDeclineModal(true)} className="w-full py-3 bg-[#DF4C4C] text-[#FFFFFF] rounded-[100px]">
+                <button
+                  onClick={() => setShowDeclineModal(true)}
+                  className="w-full py-3 bg-[#DF4C4C] text-[#FFFFFF] rounded-[100px]"
+                >
                   Decline
                 </button>
               </div>
@@ -234,41 +256,33 @@ useEffect(()=>{
           </div>
           <div className="border border-[#E5E5E5]"></div>
           <div className="flex flex-col items-center justify-center gap-4 p-5">
-            <input
-              type="file"
-              id="imageUpload"
-              accept="image/*"
-              className="hidden"
-              onChange={handleImageChange}
-            />
-
-            {!selectedImage && (
+            {/* No images */}
+            {(!orderDetails?.prescriptionImages ||
+              orderDetails.prescriptionImages.length === 0) && (
               <div className="text-[#5F5F5F] text-[14px] font-semibold text-center">
                 No prescription uploaded
               </div>
             )}
 
-            {selectedImage && (
-              <img
-                src={selectedImage}
-                alt="Uploaded Prescription"
-                className="w-[200px] h-[200px] object-cover shadow-md"
-              />
+            {/* Images */}
+            {orderDetails?.prescriptionImages?.length > 0 && (
+              <div className="flex gap-3 flex-wrap justify-center">
+                {orderDetails.prescriptionImages.map((img, index) => (
+                  <img
+                    key={index}
+                    src={`https://api.meds15.com${img}`}
+                    alt={`Prescription ${index + 1}`}
+                    className="w-[200px] h-[200px] object-cover shadow-md rounded-md"
+                  />
+                ))}
+              </div>
             )}
 
-            {!selectedImage && (
-              <button
-                onClick={handleButtonClick}
-                className="bg-[#298E9E] text-[#FFFFFF] px-8 sm:px-10 py-2 sm:py-3 rounded-[100px] text-[14px] font-medium"
-              >
-                Need Prescription
-              </button>
-            )}
-
-            {selectedImage && !queryRaised && (
+            {/* Button */}
+            {orderDetails?.prescriptionImages?.length > 0 && !queryRaised && (
               <button
                 onClick={handleRaiseQuery}
-                className="bg-[#298E9E] text-[#FFFFFF] px-8 sm:px-10 py-2 sm:py-3 rounded-[100px] text-[14px] font-medium"
+                className="bg-[#298E9E] text-white px-8 sm:px-10 py-2 sm:py-3 rounded-[100px] text-[14px] font-medium"
               >
                 Raise a Query to Doctor
               </button>
@@ -277,45 +291,40 @@ useEffect(()=>{
         </div>
       </div>
 
-{showDeclineModal && (
-  <div className="fixed inset-0 bg-black/40 flex justify-center items-center z-50">
-    <div className="bg-white p-6 rounded-[12px] w-[90%] sm:w-[400px]">
-      <div className="text-[18px] font-semibold text-[#298E9E] mb-4">
-        Decline Order
-      </div>
+      {showDeclineModal && (
+        <div className="fixed inset-0 bg-black/40 flex justify-center items-center z-50">
+          <div className="bg-white p-6 rounded-[12px] w-[90%] sm:w-[400px]">
+            <div className="text-[18px] font-semibold text-[#298E9E] mb-4">
+              Decline Order
+            </div>
 
- 
+            <div className="text-[14px] text-[#5F5F5F] mb-1">Reason *</div>
+            <textarea
+              style={{ backgroundColor: "#E5E5E5" }}
+              className="w-full border-0   rounded p-2 text-[14px]"
+              rows={4}
+              value={declineReason}
+              onChange={(e) => setDeclineReason(e.target.value)}
+              placeholder="Enter reason to decline..."
+            ></textarea>
 
-      <div className="text-[14px] text-[#5F5F5F] mb-1">Reason *</div>
-      <textarea
-      style={{backgroundColor:"#E5E5E5"}}
-        className="w-full border-0   rounded p-2 text-[14px]"
-        rows={4}
-        value={declineReason}
-        onChange={(e) => setDeclineReason(e.target.value)}
-        placeholder="Enter reason to decline..."
-      ></textarea>
-
-      <div className="flex justify-end gap-3 mt-4">
-        <button
-          onClick={() => setShowDeclineModal(false)}
-          className="px-4 py-2 rounded-[8px] border text-[14px]"
-        >
-          Cancel
-        </button>
-        <button
-          onClick={handleSubmit }
-          className="px-4 py-2 rounded-[8px] bg-[#DF4C4C] text-white text-[14px]"
-        >
-          Decline Order
-        </button>
-      </div>
-    </div>
-  </div>
-)}
-
-
-
+            <div className="flex justify-end gap-3 mt-4">
+              <button
+                onClick={() => setShowDeclineModal(false)}
+                className="px-4 py-2 rounded-[8px] border text-[14px]"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleSubmit}
+                className="px-4 py-2 rounded-[8px] bg-[#DF4C4C] text-white text-[14px]"
+              >
+                Decline Order
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

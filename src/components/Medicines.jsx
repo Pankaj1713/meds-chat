@@ -12,16 +12,18 @@ const Medicines = () => {
   const [medicines, setMedicines] = useState([]);
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(0);
-   const [itemsPerPage, setItemsPerPage] = useState(10);
-    const [totalItems, setTotalItems] = useState(0);
-         const query = useSelector((state) => state.search.query);
-const dispatch = useDispatch();
+  const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [totalItems, setTotalItems] = useState(0);
+  const query = useSelector((state) => state.search.query);
+  const dispatch = useDispatch();
+
+  console.log({ query });
   useEffect(() => {
     const fetchMedicines = async () => {
       try {
         setLoading(true);
-        const data = await getMedicines(currentPage,query); // page 0, limit 10
-        setTotalItems(data.data.count || 0);
+        const data = await getMedicines(currentPage, query); // page 0, limit 10
+        setTotalItems(data?.data?.count || 0);
         const formattedMedicines = data.data.medicines.map((med, index) => ({
           id: index + 1,
           category: med.category, // keep as ID for now, or replace with name if available
@@ -31,7 +33,7 @@ const dispatch = useDispatch();
           action: "/eye.svg",
           rawData: med, // store full data for details page
         }));
- 
+
         setMedicines(formattedMedicines);
       } catch (error) {
         console.error("Error fetching medicines:", error);
@@ -41,14 +43,11 @@ const dispatch = useDispatch();
     };
 
     fetchMedicines();
-  }, [currentPage,query]);
+  }, [currentPage, query]);
 
-
-    useEffect(() => {
-      
-     dispatch(setSearchQuery(""));
-       
-      }, []);
+  useEffect(() => {
+    dispatch(setSearchQuery(""));
+  }, []);
 
   const filteredOrders = medicines; // ✅ replace static orders with API data
   const totalPages = Math.ceil(totalItems / itemsPerPage);
@@ -102,23 +101,21 @@ const dispatch = useDispatch();
 
             <tbody>
               {loading ? (
-                 <tr>
-      <td colSpan="6">
-        <div className="flex justify-center items-center py-10 w-full">
-          <ThreeDots
-            height="60"
-            width="60"
-            radius="9"
-            visible={true}
-            ariaLabel="loading"
-            color="#298E9E"
-          />
-        </div>
-      </td>
-    </tr>
+                <tr>
+                  <td colSpan="6">
+                    <div className="flex justify-center items-center py-10 w-full">
+                      <ThreeDots
+                        height="60"
+                        width="60"
+                        radius="9"
+                        visible={true}
+                        ariaLabel="loading"
+                        color="#298E9E"
+                      />
+                    </div>
+                  </td>
+                </tr>
               ) : (
-
-                
                 filteredOrders.map((order, index) => (
                   <tr
                     key={order.id}
@@ -147,8 +144,9 @@ const dispatch = useDispatch();
                       <img
                         src={order.action}
                         alt="Action"
-                        onClick={() => navigate(`/medicine-details/${order.rawData._id}`)}
-
+                        onClick={() =>
+                          navigate(`/medicine-details/${order.rawData._id}`)
+                        }
                       />
                     </td>
                   </tr>
@@ -159,32 +157,27 @@ const dispatch = useDispatch();
         </div>
       </div>
 
+      <div className="border-t px-4 py-3 bg-white">
+        <div className="flex justify-between items-center">
+          {/* Page Info */}
+          <div className="text-[#298E9E] text-sm font-medium">
+            Page {currentPage * itemsPerPage + 1} to{" "}
+            {totalItems > (currentPage + 1) * itemsPerPage
+              ? (currentPage + 1) * itemsPerPage
+              : totalItems}{" "}
+            of {totalItems} entries
+          </div>
 
-
-<div className="border-t px-4 py-3 bg-white">
-  <div className="flex justify-between items-center">
-    {/* Page Info */}
-    <div className="text-[#298E9E] text-sm font-medium">
-      Page {currentPage * itemsPerPage + 1} to{" "}
-      {totalItems > (currentPage + 1) * itemsPerPage
-        ? (currentPage + 1) * itemsPerPage
-        : totalItems}{" "}
-      of {totalItems} entries
-    </div>
-
-    {/* Pagination Component */}
-    <div className="flex items-center gap-3">
-      <Pagination
-        pageCount={totalPages}
-        pageValue={currentPage}
-        setPage={setCurrentPage}
-      />
-    </div>
-  </div>
-</div>
- 
-
-
+          {/* Pagination Component */}
+          <div className="flex items-center gap-3">
+            <Pagination
+              pageCount={totalPages}
+              pageValue={currentPage}
+              setPage={setCurrentPage}
+            />
+          </div>
+        </div>
+      </div>
     </div>
   );
 };

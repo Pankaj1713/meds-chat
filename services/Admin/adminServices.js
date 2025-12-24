@@ -1,9 +1,34 @@
 import axiosInstance from "../AxiosInstance";
-import { MEDICINES, BANKING_DETAILS, PROFILE,CATEGORIES, FILES, KYC, ORDERS, COUPONS, DASHBOARD  } from "../../services/Admin/adminEndPoints";
+import {
+  MEDICINES,
+  BANKING_DETAILS,
+  PROFILE,
+  CATEGORIES,
+  FILES,
+  KYC,
+  ORDERS,
+  COUPONS,
+  DASHBOARD,
+} from "../../services/Admin/adminEndPoints";
 import Cookies from "js-cookie";
 import { toast } from "react-toastify";
 
-const token = Cookies.get("auth_token"); 
+const token = Cookies.get("auth_token");
+
+export const getAPI = (endpoint, params) => {
+  return axiosInstance.get(endpoint, { params }).then((res) => res.data);
+};
+
+export const postAPI = (endpoint, payload) => {
+  return axiosInstance.post(endpoint, payload).then((res) => res.data);
+};
+
+export const putAPI = (endpoint, payload) => {
+  return axiosInstance.put(endpoint, payload).then((res) => res.data);
+};
+export const deleteAPI = (endpoint, params) => {
+  return axiosInstance.delete(endpoint, { params }).then((res) => res.data);
+};
 
 // ✅ Get Pharmacy Profile
 export const getPharmacyProfile = async () => {
@@ -16,7 +41,6 @@ export const getPharmacyProfile = async () => {
     throw error;
   }
 };
-
 
 // ✅ Update Pharmacy Profile
 export const updatePharmacyProfile = async (data) => {
@@ -31,9 +55,11 @@ export const updatePharmacyProfile = async (data) => {
 };
 
 // ✅ Get all medicines
-export const getMedicines = async (page,search) => {
+export const getMedicines = async (page, search) => {
   try {
-    const response = await axiosInstance.get(`${MEDICINES}?page=${page}&limit=${10}&search=${search}`);
+    const response = await axiosInstance.get(
+      `${MEDICINES}?page=${page}&limit=${10}&search=${search}`
+    );
     return response.data;
   } catch (error) {
     console.error("Error fetching medicines:", error);
@@ -69,14 +95,12 @@ export const addMedicine = async (data) => {
   }
 };
 
-
-
-
-
 // ✅ Get medicine details by ID
 export const getMedicineById = async (medicineId) => {
   try {
-    const response = await axiosInstance.get(`${MEDICINES}/details?medicineId=${medicineId}`);
+    const response = await axiosInstance.get(
+      `${MEDICINES}/details?medicineId=${medicineId}`
+    );
     return response.data;
   } catch (error) {
     console.error("Error fetching medicine details:", error.response || error);
@@ -86,7 +110,7 @@ export const getMedicineById = async (medicineId) => {
 
 export const addNewMedicines = async (data) => {
   try {
-    const response = await axiosInstance.post(`${MEDICINES}`,data);
+    const response = await axiosInstance.post(`${MEDICINES}`, data);
     return response.data;
   } catch (error) {
     console.error("Error fetching medicine details:", error.response || error);
@@ -96,7 +120,7 @@ export const addNewMedicines = async (data) => {
 
 export const updateMedicines = async (data) => {
   try {
-    const response = await axiosInstance.put(`${MEDICINES}`,data);
+    const response = await axiosInstance.put(`${MEDICINES}`, data);
     return response.data;
   } catch (error) {
     console.error("Error fetching medicine details:", error.response || error);
@@ -105,7 +129,7 @@ export const updateMedicines = async (data) => {
 };
 export const deleteMedicines = async (data) => {
   try {
-    const response = await axiosInstance.delete(`${MEDICINES}`,data);
+    const response = await axiosInstance.delete(`${MEDICINES}`, data);
     return response.data;
   } catch (error) {
     console.error("Error fetching medicine details:", error.response || error);
@@ -113,28 +137,16 @@ export const deleteMedicines = async (data) => {
   }
 };
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // ✅ Add new bank details
 export const addBankDetails = async (data) => {
   try {
-    const response = await axiosInstance.post(BANKING_DETAILS, data,{ headers: {
-          Authorization: `Bearer ${token}` || "",
-          "Content-Type": "application/x-www-form-urlencoded",
-          Accept: "application/json",
-        }});
+    const response = await axiosInstance.post(BANKING_DETAILS, data, {
+      headers: {
+        Authorization: `Bearer ${token}` || "",
+        "Content-Type": "application/x-www-form-urlencoded",
+        Accept: "application/json",
+      },
+    });
     return response.data;
   } catch (error) {
     if (error.response?.status === 409) {
@@ -169,27 +181,23 @@ export const updateBankDetails = async (data) => {
   }
 };
 
-
-
 export const uploadFile = async (data) => {
   try {
     const response = await axiosInstance.post(FILES, data);
     return response.data;
   } catch (error) {
     console.error("Error updating bank details:", error.response || error);
-        toast.error(error)
+    toast.error(error);
     throw error;
-
   }
 };
 
-
-
-
-//orders  
-export const getOrders = async (page,search) => {
+//orders
+export const getOrders = async (page, search) => {
   try {
-    const response = await axiosInstance.get(`${ORDERS}?page=${page}&limit=${10}&search=${search}`);
+    const response = await axiosInstance.get(
+      `${ORDERS}?page=${page}&limit=${10}&search=${search}`
+    );
     return response.data;
   } catch (error) {
     console.error("Error updating bank details:", error.response || error);
@@ -199,7 +207,9 @@ export const getOrders = async (page,search) => {
 
 export const getOrderByid = async (id) => {
   try {
-    const response = await axiosInstance.get(`${ORDERS}/details?ordersId=${id}`);
+    const response = await axiosInstance.get(
+      `${ORDERS}/details?ordersId=${id}`
+    );
     return response.data;
   } catch (error) {
     console.error("Error updating bank details:", error.response || error);
@@ -209,7 +219,7 @@ export const getOrderByid = async (id) => {
 
 export const cancelOrder = async (data) => {
   try {
-    const response = await axiosInstance.put(`${ORDERS}/cancel`,data);
+    const response = await axiosInstance.put(`${ORDERS}/cancel`, data);
     return response.data;
   } catch (error) {
     console.error("Error updating bank details:", error.response || error);
@@ -217,46 +227,49 @@ export const cancelOrder = async (data) => {
   }
 };
 
-
-
-
-
 //coupons
-export const getCoupon = async (currentPage,search) => {
+export const getCoupon = async (currentPage, search) => {
   try {
-    const response = await axiosInstance.get(`${COUPONS}?page=${currentPage}&limit=${10}&search=${search}`); 
+    const response = await axiosInstance.get(
+      `${COUPONS}?page=${currentPage}&limit=${10}&search=${search}`
+    );
     console.log("✅ Coupons fetched:");
     return response.data;
   } catch (error) {
     console.error("Error fetching coupons:", error);
     throw error;
-  } 
+  }
 };
 
 export const addCoupon = async (data) => {
   try {
-    const response = await axiosInstance.post(`${COUPONS}`,data); 
+    const response = await axiosInstance.post(`${COUPONS}`, data);
     console.log("✅ Coupon added:");
     return response.data;
   } catch (error) {
     console.error("Error fetching coupons:", error);
     throw error;
-  } 
+  }
 };
 //delete coupon
 export const deleteCoupon = async (couponId) => {
   try {
-    const response = await axiosInstance.delete(`${COUPONS}?couponId=${couponId}`); 
+    const response = await axiosInstance.delete(
+      `${COUPONS}?couponId=${couponId}`
+    );
     return response.data;
   } catch (error) {
     console.error("Error deleting coupon:", error);
     throw error;
-  } }
-  //get by id
-  
+  }
+};
+//get by id
+
 export const getCouponid = async (id) => {
   try {
-    const response = await axiosInstance.get(`${COUPONS}/details?couponId=${id}`);
+    const response = await axiosInstance.get(
+      `${COUPONS}/details?couponId=${id}`
+    );
     return response.data;
   } catch (error) {
     console.error("Error updating bank details:", error.response || error);
@@ -266,16 +279,13 @@ export const getCouponid = async (id) => {
 
 export const updateCouponid = async (data) => {
   try {
-    const response = await axiosInstance.put(`${COUPONS}`,data);
+    const response = await axiosInstance.put(`${COUPONS}`, data);
     return response.data;
   } catch (error) {
     console.error("Error updating bank details:", error.response || error);
     throw error;
   }
 };
-
-
-
 
 export const getDashboard = async () => {
   try {

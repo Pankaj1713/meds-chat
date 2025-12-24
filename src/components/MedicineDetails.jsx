@@ -3,7 +3,10 @@ import { useNavigate, useParams } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPen } from "@fortawesome/free-solid-svg-icons";
 import { FaTrash } from "react-icons/fa";
-import { deleteMedicines, getMedicineById } from "../../services/Admin/adminServices"; // ✅ import service
+import {
+  deleteMedicines,
+  getMedicineById,
+} from "../../services/Admin/adminServices"; // ✅ import service
 import { toast } from "react-toastify";
 import { ThreeDots } from "react-loader-spinner";
 
@@ -12,66 +15,66 @@ const MedicineDetails = () => {
   const [medicineData, setMedicineData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-const navigate=useNavigate();
-const [showDeleteModal, setShowDeleteModal] = useState(false);
-const [selectedMedicineId, setSelectedMedicineId] = useState(null);
-  
-useEffect(() => {
-  const fetchMedicineDetails = async () => {
-    console.log("Fetched medicineId:", id);
-    try {
-      setLoading(true);
-      const data = await getMedicineById(id);
-      console.log("Medicine API Response:", data); // ✅ check response structure
-      if (data?.data) { // backend me actual medicine object kis key me aa raha hai, uske hisaab se set karo
-        setMedicineData(data.data);
-        setError(null);
-      } else {
-        setError("Medicine data not found.");
+  const navigate = useNavigate();
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [selectedMedicineId, setSelectedMedicineId] = useState(null);
+
+  useEffect(() => {
+    const fetchMedicineDetails = async () => {
+      console.log("Fetched medicineId:", id);
+      try {
+        setLoading(true);
+        const data = await getMedicineById(id);
+        console.log("Medicine API Response:", data); // ✅ check response structure
+        if (data?.data) {
+          // backend me actual medicine object kis key me aa raha hai, uske hisaab se set karo
+          setMedicineData(data.data);
+          setError(null);
+        } else {
+          setError("Medicine data not found.");
+        }
+      } catch (err) {
+        console.error(
+          "Error fetching medicine details:",
+          err.response?.data || err
+        );
+        setError("Failed to fetch medicine details. Please try again later.");
+      } finally {
+        setLoading(false);
       }
-    } catch (err) {
-      console.error("Error fetching medicine details:", err.response?.data || err);
-      setError("Failed to fetch medicine details. Please try again later.");
-    } finally {
-      setLoading(false);
+    };
+    fetchMedicineDetails();
+  }, [id]);
+
+  const handleDelete = async () => {
+    try {
+      await deleteMedicines({ data: { medicineId: selectedMedicineId } });
+      toast.success("Medicine deleted successfully");
+      setShowDeleteModal(false);
+      navigate("/medicines");
+    } catch (error) {
+      console.error("Error deleting medicine:", error);
     }
   };
-  fetchMedicineDetails();
-}, [id]);
-
-
-const handleDelete = async() => {
- try {
-await  deleteMedicines({ data: { medicineId: selectedMedicineId } });
-toast.success("Medicine deleted successfully");
-  setShowDeleteModal(false);
-  navigate('/medicines');
- } catch (error) {
-  console.error("Error deleting medicine:", error);
- }
-} 
-
 
   if (loading) {
-    return     <div className="flex justify-center items-center py-10 w-full">
-                <ThreeDots
-                  height="60"
-                  width="60"
-                  radius="9"
-                  visible={true}
-                  ariaLabel="loading"
-                  color="#298E9E"
-                />
-              </div>
+    return (
+      <div className="flex justify-center items-center py-10 w-full">
+        <ThreeDots
+          height="60"
+          width="60"
+          radius="9"
+          visible={true}
+          ariaLabel="loading"
+          color="#298E9E"
+        />
+      </div>
+    );
   }
 
   if (!medicineData) {
     return <div className="p-5 text-center">No data found.</div>;
   }
-
-
-
-
 
   return (
     <div className="flex flex-col gap-5 p-5 bg-[#FAF9F9]">
@@ -81,15 +84,20 @@ toast.success("Medicine deleted successfully");
           Medicine Details
         </div>
         <div className="flex gap-1 ">
-            <button  onClick={() => {
-    setSelectedMedicineId(id);
-    setShowDeleteModal(true);
-  }} className="flex cursor-pointer items-center gap-2 text-[#FFFFFF] text-[14px] px-4 py-3 rounded-[100px] font-medium bg-[#298E9E] w-full sm:w-auto justify-center">
-            <FaTrash  icon={faPen} className="text-[#FFFFFF]" />
-             
+          <button
+            onClick={() => {
+              setSelectedMedicineId(id);
+              setShowDeleteModal(true);
+            }}
+            className="flex cursor-pointer items-center gap-2 text-[#FFFFFF] text-[14px] px-4 py-3 rounded-[100px] font-medium bg-[#298E9E] w-full sm:w-auto justify-center"
+          >
+            <FaTrash icon={faPen} className="text-[#FFFFFF]" />
           </button>
-          <button onClick={()=>navigate(`/med-add-medicine/${id}`)} className="flex cursor-pointer items-center gap-2 text-[#FFFFFF] text-[14px] px-4 py-3 rounded-[100px] font-medium bg-[#298E9E] w-full sm:w-auto justify-center">
-            <FontAwesomeIcon  icon={faPen} className="text-[#FFFFFF]" />
+          <button
+            onClick={() => navigate(`/med-add-medicine/${id}`)}
+            className="flex cursor-pointer items-center gap-2 text-[#FFFFFF] text-[14px] px-4 py-3 rounded-[100px] font-medium bg-[#298E9E] w-full sm:w-auto justify-center"
+          >
+            <FontAwesomeIcon icon={faPen} className="text-[#FFFFFF]" />
             Edit
           </button>
         </div>
@@ -125,7 +133,9 @@ toast.success("Medicine deleted successfully");
             <div className="text-[18px] sm:text-[20px] font-semibold">
               {medicineData.name}
             </div>
-            {medicineData.isPrescriptionRequired && <img src="/rx.svg" alt="" />}
+            {medicineData.isPrescriptionRequired && (
+              <img src="/rx.svg" alt="" />
+            )}
           </div>
           <div className="text-[#298E9E] text-[18px] font-bold">
             Rs. {medicineData.price}
@@ -170,35 +180,34 @@ toast.success("Medicine deleted successfully");
         </div>
       </div>
 
+      {showDeleteModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white p-6 rounded-2xl w-[90%] max-w-md shadow-lg text-center">
+            <h2 className="text-xl font-bold text-[#298E9E] mb-4">
+              Delete Medicine
+            </h2>
+            <p className="text-gray-600 mb-6">
+              Are you sure you want to delete this medicine?
+            </p>
 
-{showDeleteModal && (
-  <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-    <div className="bg-white p-6 rounded-2xl w-[90%] max-w-md shadow-lg text-center">
-      <h2 className="text-xl font-bold text-[#298E9E] mb-4">Delete Medicine</h2>
-      <p className="text-gray-600 mb-6">Are you sure you want to delete this medicine?</p>
+            <div className="flex justify-center gap-4">
+              <button
+                onClick={() => setShowDeleteModal(false)}
+                className="px-5 py-2 rounded-full border border-[#298E9E] text-[#298E9E] font-medium"
+              >
+                Cancel
+              </button>
 
-      <div className="flex justify-center gap-4">
-        <button
-          onClick={() => setShowDeleteModal(false)}
-          className="px-5 py-2 rounded-full border border-[#298E9E] text-[#298E9E] font-medium"
-        >
-          Cancel
-        </button>
-
-        <button
-          onClick={handleDelete}
-          className="px-5 py-2 rounded-full bg-red-500 text-white font-medium"
-        >
-          Delete
-        </button>
-      </div>
-    </div>
-  </div>
-)}
-
-
-
-
+              <button
+                onClick={handleDelete}
+                className="px-5 py-2 rounded-full bg-red-500 text-white font-medium"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

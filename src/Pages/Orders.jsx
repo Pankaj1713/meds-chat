@@ -10,42 +10,34 @@ const Orders = () => {
   const [activeTab, setActiveTab] = useState("Pending");
   const navigate = useNavigate();
   const location = useLocation(); // ✅ moved INSIDE component
- const [orders,setOrders]=useState([])
-   const [currentPage, setCurrentPage] = useState(0);
-   const [itemsPerPage, setItemsPerPage] = useState(10);
-    const [totalItems, setTotalItems] = useState(0);
-      const [loading, setLoading] = useState(false);
-      const query = useSelector((state) => state.search.query);
-const dispatch = useDispatch();
-const fetchOrders=async()=>{
-  try {
-         setLoading(true);
-    const res = await getOrders(currentPage,query);
-    console.log("✅ Fetched Orders:", );
-    setOrders(res?.data?.orders)
-    setTotalItems(res?.data?.count || 0);
-  } catch (error) {
-    console.error("❌ Error fetching orders:", error);
-  }
-       finally {
-    setLoading(false); 
-  }
-}
-useEffect(() => {     
+  const [orders, setOrders] = useState([]);
+  const [currentPage, setCurrentPage] = useState(0);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [totalItems, setTotalItems] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const query = useSelector((state) => state.search.query);
+  const dispatch = useDispatch();
+  const fetchOrders = async () => {
+    try {
+      setLoading(true);
+      const res = await getOrders(currentPage, query);
+      console.log("✅ Fetched Orders:");
+      setOrders(res?.data?.orders);
+      setTotalItems(res?.data?.count || 0);
+    } catch (error) {
+      console.error("❌ Error fetching orders:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+  useEffect(() => {
+    fetchOrders();
+  }, [currentPage, query]);
+  useEffect(() => {
+    dispatch(setSearchQuery(""));
+  }, []);
 
-  fetchOrders();
-} 
-, [currentPage,query]);
-    useEffect(() => {
-    
-   dispatch(setSearchQuery(""));
-     
-    }, []);
-
-const totalPages = Math.ceil(totalItems / itemsPerPage);
- 
-
-
+  const totalPages = Math.ceil(totalItems / itemsPerPage);
 
   return (
     <div className="bg-[#FAF9F9] px-6 py-8 flex flex-col gap-5 h-screen">
@@ -91,100 +83,118 @@ const totalPages = Math.ceil(totalItems / itemsPerPage);
           </div>
 
           <div className="px-4 py-4 overflow-x-auto">
-  <table className="min-w-full border-collapse border border-[#E5E5E5]">
-    <thead className="bg-[#F8F8F8]">
-      <tr>
-        <th className="text-[16px] font-semibold px-4 py-3 text-left border-b border-[#E5E5E5]">#</th>
-        <th className="text-[16px] font-semibold px-4 py-3 text-left border-b border-[#E5E5E5]">Patient Name</th>
-        <th className="text-[16px] font-semibold px-4 py-3 text-left border-b border-[#E5E5E5]">Order Id</th>
-        <th className="text-[16px] font-semibold px-4 py-3 text-left border-b border-[#E5E5E5]">Date</th>
-        <th className="text-[16px] font-semibold px-4 py-3 text-left border-b border-[#E5E5E5]">Medicines</th>
-        <th className="text-[16px] font-semibold px-4 py-3 text-left border-b border-[#E5E5E5]">Prescription</th>
-        <th className="text-[16px] font-semibold px-4 py-3 text-left border-b border-[#E5E5E5]">Your Earning</th>
-        <th className="text-[16px] font-semibold px-4 py-3 text-left border-b border-[#E5E5E5]">Action</th>
-      </tr>
-    </thead>
+            <table className="min-w-full border-collapse border border-[#E5E5E5]">
+              <thead className="bg-[#F8F8F8]">
+                <tr>
+                  <th className="text-[16px] font-semibold px-4 py-3 text-left border-b border-[#E5E5E5]">
+                    #
+                  </th>
+                  <th className="text-[16px] font-semibold px-4 py-3 text-left border-b border-[#E5E5E5]">
+                    Patient Name
+                  </th>
+                  <th className="text-[16px] font-semibold px-4 py-3 text-left border-b border-[#E5E5E5]">
+                    Date
+                  </th>
+                  <th className="text-[16px] font-semibold px-4 py-3 text-left border-b border-[#E5E5E5]">
+                    Medicines
+                  </th>
+                  <th className="text-[16px] font-semibold px-4 py-3 text-left border-b border-[#E5E5E5]">
+                    Prescription
+                  </th>
+                  <th className="text-[16px] font-semibold px-4 py-3 text-left border-b border-[#E5E5E5]">
+                    Your Earning
+                  </th>
+                  <th className="text-[16px] font-semibold px-4 py-3 text-left border-b border-[#E5E5E5]">
+                    Action
+                  </th>
+                </tr>
+              </thead>
 
-  {loading ? (
-     <tr>
-         <td colSpan="6">
-           <div className="flex justify-center items-center py-10 w-full">
-             <ThreeDots
-               height="60"
-               width="60"
-               radius="9"
-               visible={true}
-               ariaLabel="loading"
-               color="#298E9E"
-             />
-           </div>
-         </td>
-       </tr>
-  ): <tbody>
+              {loading ? (
+                <tr>
+                  <td colSpan="6">
+                    <div className="flex justify-center items-center py-10 w-full">
+                      <ThreeDots
+                        height="60"
+                        width="60"
+                        radius="9"
+                        visible={true}
+                        ariaLabel="loading"
+                        color="#298E9E"
+                      />
+                    </div>
+                  </td>
+                </tr>
+              ) : (
+                <tbody>
+                  {orders?.length > 0 ? (
+                    orders?.map((order, index) => (
+                      <tr
+                        key={index}
+                        className={`hover:bg-[#F8F8F8] ${
+                          index !== orders.length - 1
+                            ? "border-b border-[#E5E5E5]"
+                            : ""
+                        }`}
+                      >
+                        <td className="px-4 py-3 text-[16px] text-[#5F5F5F]">
+                          {index + 1}
+                        </td>
+                        <td className="px-4 py-3 text-[16px] text-[#5F5F5F]">
+                          {order?.user?.name ? order?.user?.name : "_"}
+                        </td>
+                        <td className="px-4 py-3 text-[16px] text-[#5F5F5F]">
+                          {new Date(order?.createdAt).toLocaleString()}
+                        </td>
+                        <td className="px-4 py-3 text-[16px] text-[#5F5F5F]">
+                          {order?.items?.length}
+                        </td>
+                        <td className="px-4 py-3 text-[16px] text-[#5F5F5F]">
+                          {order?.prescriptionRequired ? "Yes" : "No"}
+                        </td>
+                        <td className="px-4 py-3 text-[16px] text-[#5F5F5F]">
+                          {order?.price?.totalAmount}
+                        </td>
+                        <td className="px-4 py-3 text-[16px] cursor-pointer">
+                          <img
+                            src="/eye.svg"
+                            alt="Action"
+                            onClick={() => navigate(`/order/${order._id}`)}
+                          />
+                        </td>
+                      </tr>
+                    ))
+                  ) : (
+                    <div className="p-5 text-[#298E9E]">No Data Found</div>
+                  )}
+                </tbody>
+              )}
+            </table>
+          </div>
+        </div>
+      </div>
 
- {orders?.length > 0 ?orders?.map((order, index) => (
-        <tr
-          key={order.id}
-          className={`hover:bg-[#F8F8F8] ${
-            index !== orders.length - 1
-              ? "border-b border-[#E5E5E5]"
-              : ""
-          }`}
-        >
-          <td className="px-4 py-3 text-[16px] text-[#5F5F5F]">{index+1}</td>
-          <td className="px-4 py-3 text-[16px] text-[#5F5F5F]">{order?.user?.name ? order?.user?.name :"_"}</td>
-          <td className="px-4 py-3 text-[16px] text-[#5F5F5F]">{order?._id}</td>
-          <td className="px-4 py-3 text-[16px] text-[#5F5F5F]">{new Date(order?.createdAt).toLocaleString()}</td>
-          <td className="px-4 py-3 text-[16px] text-[#5F5F5F]">{order?.items?.length}</td>
-          <td className="px-4 py-3 text-[16px] text-[#5F5F5F]">{order?.prescriptionRequired ? "Yes" :"No"}</td>
-          <td className="px-4 py-3 text-[16px] text-[#5F5F5F]">{order?.price?.totalAmount}</td>
-          <td className="px-4 py-3 text-[16px] cursor-pointer">
-            <img
-              src="/eye.svg"
-              alt="Action"
-              onClick={() => navigate(`/order/${order._id}`)}
+      <div className="border-t px-4 py-3 bg-white">
+        <div className="flex justify-between items-center">
+          {/* Page Info */}
+          <div className="text-[#298E9E] text-sm font-medium">
+            Page {currentPage * itemsPerPage + 1} to{" "}
+            {totalItems > (currentPage + 1) * itemsPerPage
+              ? (currentPage + 1) * itemsPerPage
+              : totalItems}{" "}
+            of {totalItems} entries
+          </div>
+
+          {/* Pagination Component */}
+          <div className="flex items-center gap-3">
+            <Pagination
+              pageCount={totalPages}
+              pageValue={currentPage}
+              setPage={setCurrentPage}
             />
-          </td>
-        </tr>
-      )):<div className="p-5 text-[#298E9E]">no data found</div> }
-
-       
-    </tbody>}
-
-
-
-   
-  </table>
-</div>
-
+          </div>
         </div>
       </div>
-
-
-
-    <div className="border-t px-4 py-3 bg-white">
-      <div className="flex justify-between items-center">
-        {/* Page Info */}
-        <div className="text-[#298E9E] text-sm font-medium">
-          Page {currentPage * itemsPerPage + 1} to{" "}
-          {totalItems > (currentPage + 1) * itemsPerPage
-            ? (currentPage + 1) * itemsPerPage
-            : totalItems}{" "}
-          of {totalItems} entries
-        </div>
-    
-        {/* Pagination Component */}
-        <div className="flex items-center gap-3">
-          <Pagination
-            pageCount={totalPages}
-            pageValue={currentPage}
-            setPage={setCurrentPage}
-          />
-        </div>
-      </div>
-    </div>
-
-
     </div>
   );
 };
