@@ -150,10 +150,8 @@ const OrderDetails = () => {
                 <AddMedicineModal
                   open={showModal}
                   handleClose={handleCloseModal}
-                  onSubmit={(items) => {
-                    handleAccept(items);
-                    setShowModal(false);
-                  }}
+                  orderId={id}
+                  fetchDetails={fetchDetails}
                 />
               </div>
             )}

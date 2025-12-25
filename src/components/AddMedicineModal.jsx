@@ -1,13 +1,14 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Modal } from "antd";
-import { getMedicines } from "../../services/Admin/adminServices";
+import { getMedicines, putAPI } from "../../services/Admin/adminServices";
 import { X, Minus, Plus } from "lucide-react";
 import { ThreeDots } from "react-loader-spinner";
+import toast from "react-hot-toast";
 
 const BASE_URL = "https://api.meds15.com";
 const LIMIT = 10;
 
-const AddMedicineModal = ({ open, handleClose, onSubmit }) => {
+const AddMedicineModal = ({ open, handleClose, orderId, fetchDetails }) => {
   const [medicines, setMedicines] = useState([]);
   const [page, setPage] = useState(0); // ✅ page starts from 0
   const [hasMore, setHasMore] = useState(true);
@@ -119,16 +120,6 @@ const AddMedicineModal = ({ open, handleClose, onSubmit }) => {
     });
   };
 
-  // const handleConfirm = () => {
-  //   const items = Object.entries(quantities).map(([medicineId, quantity]) => ({
-  //     medicine: medicineId,
-  //     quantity,
-  //   }));
-
-  //   if (items.length === 0) return;
-
-  //   onSubmit(items);
-  // };
   const handleConfirm = async () => {
     if (Object.keys(quantities).length === 0) return;
 
@@ -137,9 +128,22 @@ const AddMedicineModal = ({ open, handleClose, onSubmit }) => {
       quantity,
     }));
 
+    const payload = {
+      ordersId: orderId,
+      items,
+    };
+
     try {
       setSubmitting(true);
-      await onSubmit(items); // calls handleAccept in parent
+
+      await putAPI("pharmacy/orders", payload);
+
+      toast.success("Order accepted successfully");
+      handleClose();
+      fetchDetails();
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Failed to accept order");
+      console.error("Accept order error:", error);
     } finally {
       setSubmitting(false);
     }
