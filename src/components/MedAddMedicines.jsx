@@ -38,7 +38,6 @@ const MedAddMedicines = () => {
     const fetchCategories = async () => {
       try {
         const data = await getCategories();
-        console.log("Categories fetched:", data);
         setCategories(data);
       } catch (error) {
         console.error("Error fetching categories:", error);
@@ -53,6 +52,7 @@ const MedAddMedicines = () => {
     prescriptionRequired: false,
     price: "",
     quantity: "",
+    packingType: "",
     expiryDate: "",
     benefits: "",
     howToUse: "",
@@ -81,7 +81,7 @@ const MedAddMedicines = () => {
           images: med.images, // old URLs, not files
         });
       } catch (error) {
-        console.log(error);
+        console.error(error);
       } finally {
         setLaoding(false);
       }
@@ -134,6 +134,7 @@ const MedAddMedicines = () => {
       .required("Price is required")
       .min(1, "Price must be greater than 0"),
     quantity: Yup.string().required("Quantity is required"),
+    packingType: Yup.string().required("Medicine type is required"),
     expiryDate: Yup.string().required("Expiry Date is required"),
     benefits: Yup.string().required("Benefits are required"),
     howToUse: Yup.string().required("How to use is required"),
@@ -180,6 +181,7 @@ const MedAddMedicines = () => {
             category: values.category,
             price: values.price,
             quantity: values.quantity,
+            packingType: values.packingType,
             expireDate: values.expiryDate,
             benefits: values.benefits,
             howToUse: values.howToUse,
@@ -208,301 +210,335 @@ const MedAddMedicines = () => {
           }
         }}
       >
-        {({ setFieldValue, values }) => (
-          <Form className="max-w-[90%] mx-auto bg-white shadow-xl rounded-xl p-8">
-            {/* Top Section */}
-            <div className="grid md:grid-cols-3 gap-6 mb-8">
-              <div>
-                <label className="block text-sm font-bold mb-1">Category</label>
-                <Field
-                  as="select"
-                  name="category"
-                  className="w-full p-3 rounded-full"
-                  style={{ backgroundColor: "#E5E5E5" }}
-                >
-                  <option value="">Select category</option>
-                  {cateories.map((cat) => (
-                    <option key={cat._id} value={cat._id}>
-                      {cat.name}
-                    </option>
-                  ))}
-                </Field>
-                <ErrorMessage
-                  name="category"
-                  component="p"
-                  className="text-red-500 text-sm"
-                />
+        {({ setFieldValue, values }) => {
+          return (
+            <Form className="max-w-[90%] mx-auto bg-white shadow-xl rounded-xl p-8">
+              {/* Top Section */}
+              <div className="grid md:grid-cols-3 gap-6 mb-8">
+                <div>
+                  <label className="block text-sm font-bold mb-1">
+                    Category
+                  </label>
+                  <Field
+                    as="select"
+                    name="category"
+                    className="w-full p-3 rounded-full"
+                    style={{ backgroundColor: "#E5E5E5" }}
+                  >
+                    <option value="">Select category</option>
+                    {cateories.map((cat) => (
+                      <option key={cat._id} value={cat._id}>
+                        {cat.name}
+                      </option>
+                    ))}
+                  </Field>
+                  <ErrorMessage
+                    name="category"
+                    component="p"
+                    className="text-red-500 text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-bold mb-1">
+                    Medicine Name
+                  </label>
+                  <Field
+                    type="text"
+                    name="medicineName"
+                    placeholder="Medicine name"
+                    className="w-full p-4 rounded-full placeholder:text-gray-500"
+                    style={{ backgroundColor: "#E5E5E5" }}
+                  />
+                  <ErrorMessage
+                    name="medicineName"
+                    component="p"
+                    className="text-red-500 text-sm"
+                  />
+                </div>
+
+                {/* Prescription toggle */}
+                <div>
+                  <label className="block text-sm font-bold mb-1">
+                    Prescription Required
+                  </label>
+
+                  <div
+                    className="flex rounded-full"
+                    style={{
+                      backgroundColor: "white",
+                      border: "2px solid #298E9E",
+                    }}
+                  >
+                    <button
+                      type="button"
+                      className={`flex-1 py-4 rounded-full text-sm font-semibold ${
+                        values.prescriptionRequired
+                          ? "bg-green-600 text-white"
+                          : "text-gray-600"
+                      }`}
+                      onClick={() =>
+                        setFieldValue("prescriptionRequired", true)
+                      }
+                    >
+                      Yes
+                    </button>
+
+                    <button
+                      type="button"
+                      className={`flex-1 py-4 rounded-full text-sm font-semibold ${
+                        !values.prescriptionRequired
+                          ? "bg-green-600 text-white"
+                          : "text-gray-600"
+                      }`}
+                      onClick={() =>
+                        setFieldValue("prescriptionRequired", false)
+                      }
+                    >
+                      No
+                    </button>
+                  </div>
+
+                  <ErrorMessage
+                    name="prescriptionRequired"
+                    component="p"
+                    className="text-red-500 text-sm"
+                  />
+                </div>
               </div>
 
-              <div>
-                <label className="block text-sm font-bold mb-1">
-                  Medicine Name
-                </label>
-                <Field
-                  type="text"
-                  name="medicineName"
-                  placeholder="Medicine name"
-                  className="w-full p-4 rounded-full placeholder:text-gray-500"
-                  style={{ backgroundColor: "#E5E5E5" }}
-                />
-                <ErrorMessage
-                  name="medicineName"
-                  component="p"
-                  className="text-red-500 text-sm"
-                />
-              </div>
-
-              {/* Prescription toggle */}
-              <div>
-                <label className="block text-sm font-bold mb-1">
-                  Prescription Required
+              {/* Image Upload */}
+              <div className="mb-8">
+                <label className="block text-sm font-bold mb-2">
+                  Image 1 : 1 (max 5)
                 </label>
 
                 <div
-                  className="flex rounded-full"
-                  style={{
-                    backgroundColor: "white",
-                    border: "2px solid #298E9E",
-                  }}
+                  style={{ backgroundColor: "#E5E5E5" }}
+                  className="rounded-xl p-20 text-center cursor-pointer transition"
                 >
-                  <button
-                    type="button"
-                    className={`flex-1 py-4 rounded-full text-sm font-semibold ${
-                      values.prescriptionRequired
-                        ? "bg-green-600 text-white"
-                        : "text-gray-600"
-                    }`}
-                    onClick={() => setFieldValue("prescriptionRequired", true)}
-                  >
-                    Yes
-                  </button>
+                  <input
+                    type="file"
+                    multiple
+                    disabled={uploading}
+                    accept="image/*"
+                    onChange={(e) =>
+                      handleFileSelect(e, setFieldValue, values.images)
+                    }
+                    className="hidden"
+                    id="fileUpload"
+                  />
 
-                  <button
-                    type="button"
-                    className={`flex-1 py-4 rounded-full text-sm font-semibold ${
-                      !values.prescriptionRequired
-                        ? "bg-green-600 text-white"
-                        : "text-gray-600"
-                    }`}
-                    onClick={() => setFieldValue("prescriptionRequired", false)}
-                  >
-                    No
-                  </button>
+                  {!uploading ? (
+                    <label
+                      htmlFor="fileUpload"
+                      className="cursor-pointer text-gray-500 text-5xl"
+                    >
+                      +
+                    </label>
+                  ) : (
+                    <div className="flex flex-col items-center gap-2">
+                      <div className="w-8 h-8 border-4 border-gray-300 border-t-[#298E9E] rounded-full animate-spin"></div>
+                      <p className="text-gray-600 text-sm">Uploading...</p>
+                    </div>
+                  )}
+
+                  {/* Preview */}
+                  {/* {previewImages.length > 0 && (
+                <div className="flex gap-4 flex-wrap mt-4 justify-center">
+                  {previewImages.map((img, idx) => (
+     <div key={idx} className="relative">
+                    <img
+         src={img.startsWith('http') ? img : `https://api.meds15.com${img}`}
+                      alt=""
+                      className="h-24 w-24 object-cover rounded-lg border"
+                    />
+                               <button
+        type="button"
+        onClick={() => handleRemoveImage(idx, setFieldValue)}
+        className="absolute -top-2 -right-2 bg-red-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm"
+      >
+        ×
+      </button>
+                    </div>
+                  ))}
+            
+                </div>
+              )} */}
+                  {values.images?.length > 0 && (
+                    <div className="flex gap-4 flex-wrap mt-4">
+                      {values.images.map((img, idx) => {
+                        const finalUrl =
+                          typeof img === "string"
+                            ? `https://api.meds15.com${img}` // API URL
+                            : URL.createObjectURL(img); // local file
+
+                        return (
+                          <div key={idx} className="relative">
+                            <img
+                              src={finalUrl}
+                              alt="preview"
+                              className="h-24 w-24 rounded-lg object-cover border"
+                            />
+
+                            {/* Remove Image */}
+                            <button
+                              type="button"
+                              className="absolute -top-2 -right-2 bg-red-600 text-white rounded-full w-6 h-6 flex justify-center items-center text-sm"
+                              onClick={() =>
+                                handleRemoveImage(idx, setFieldValue)
+                              }
+                            >
+                              ×
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
 
                 <ErrorMessage
-                  name="prescriptionRequired"
+                  name="images"
                   component="p"
                   className="text-red-500 text-sm"
                 />
               </div>
-            </div>
 
-            {/* Image Upload */}
-            <div className="mb-8">
-              <label className="block text-sm font-bold mb-2">
-                Image 1 : 1 (max 5)
-              </label>
+              {/* Middle Section */}
+              <div className="grid md:grid-cols-3 gap-6 mb-8">
+                <div>
+                  <label className="block text-sm font-bold mb-1">Price</label>
+                  <Field
+                    type="number"
+                    name="price"
+                    placeholder="Price"
+                    className="w-full p-3 rounded-full placeholder:text-gray-500"
+                    style={{ backgroundColor: "#E5E5E5" }}
+                  />
+                  <ErrorMessage
+                    name="price"
+                    component="p"
+                    className="text-red-500 text-sm"
+                  />
+                </div>
 
-              <div
-                style={{ backgroundColor: "#E5E5E5" }}
-                className="rounded-xl p-20 text-center cursor-pointer transition"
-              >
-                <input
-                  type="file"
-                  multiple
-                  disabled={uploading}
-                  accept="image/*"
-                  onChange={(e) =>
-                    handleFileSelect(e, setFieldValue, values.images)
-                  }
-                  className="hidden"
-                  id="fileUpload"
-                />
-
-                {!uploading ? (
-                  <label
-                    htmlFor="fileUpload"
-                    className="cursor-pointer text-gray-500 text-5xl"
-                  >
-                    +
+                <div>
+                  <label className="block text-sm font-bold mb-1">
+                    Quantity
                   </label>
-                ) : (
-                  <div className="flex flex-col items-center gap-2">
-                    <div className="w-8 h-8 border-4 border-gray-300 border-t-[#298E9E] rounded-full animate-spin"></div>
-                    <p className="text-gray-600 text-sm">Uploading...</p>
-                  </div>
-                )}
+                  <Field
+                    type="text"
+                    name="quantity"
+                    placeholder="Quantity"
+                    className="w-full p-3 rounded-full placeholder:text-gray-500"
+                    style={{ backgroundColor: "#E5E5E5" }}
+                  />
+                  <ErrorMessage
+                    name="quantity"
+                    component="p"
+                    className="text-red-500 text-sm"
+                  />
+                </div>
 
-                {/* Preview */}
-                {/* {previewImages.length > 0 && (
-                  <div className="flex gap-4 flex-wrap mt-4 justify-center">
-                    {previewImages.map((img, idx) => (
-       <div key={idx} className="relative">
-                      <img
-           src={img.startsWith('http') ? img : `https://api.meds15.com${img}`}
-                        alt=""
-                        className="h-24 w-24 object-cover rounded-lg border"
-                      />
-                                 <button
-          type="button"
-          onClick={() => handleRemoveImage(idx, setFieldValue)}
-          className="absolute -top-2 -right-2 bg-red-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm"
-        >
-          ×
-        </button>
-                      </div>
-                    ))}
-              
-                  </div>
-                )} */}
-                {values.images?.length > 0 && (
-                  <div className="flex gap-4 flex-wrap mt-4">
-                    {values.images.map((img, idx) => {
-                      const finalUrl =
-                        typeof img === "string"
-                          ? `https://api.meds15.com${img}` // API URL
-                          : URL.createObjectURL(img); // local file
+                <div>
+                  <label className="block text-sm font-bold mb-1">
+                    Expiry Date
+                  </label>
+                  <Field
+                    type="date"
+                    name="expiryDate"
+                    className="w-full p-3 rounded-full"
+                    style={{ backgroundColor: "#E5E5E5" }}
+                  />
+                  <ErrorMessage
+                    name="expiryDate"
+                    component="p"
+                    className="text-red-500 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-bold mb-1">
+                    Medicine Type
+                  </label>
 
-                      return (
-                        <div key={idx} className="relative">
-                          <img
-                            src={finalUrl}
-                            alt="preview"
-                            className="h-24 w-24 rounded-lg object-cover border"
-                          />
+                  <Field
+                    as="select"
+                    name="packingType"
+                    className="w-full p-3 rounded-full"
+                    style={{ backgroundColor: "#E5E5E5" }}
+                  >
+                    <option value="">Select Type</option>
+                    <option value="strip">Strip</option>
+                    <option value="bottle">Bottle</option>
+                  </Field>
 
-                          {/* Remove Image */}
-                          <button
-                            type="button"
-                            className="absolute -top-2 -right-2 bg-red-600 text-white rounded-full w-6 h-6 flex justify-center items-center text-sm"
-                            onClick={() =>
-                              handleRemoveImage(idx, setFieldValue)
-                            }
-                          >
-                            ×
-                          </button>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
+                  <ErrorMessage
+                    name="packingType"
+                    component="p"
+                    className="text-red-500 text-sm"
+                  />
+                </div>
               </div>
 
-              <ErrorMessage
-                name="images"
-                component="p"
-                className="text-red-500 text-sm"
-              />
-            </div>
+              {/* Description */}
+              <div className="grid md:grid-cols-2 gap-6 mb-10">
+                <div>
+                  <label className="block text-sm font-bold mb-2">
+                    Benefits
+                  </label>
+                  <Field
+                    as="textarea"
+                    name="benefits"
+                    placeholder="Write here..."
+                    className="w-full p-4 rounded-lg h-32"
+                    style={{ backgroundColor: "#E5E5E5" }}
+                  />
+                  <ErrorMessage
+                    name="benefits"
+                    component="p"
+                    className="text-red-500 text-sm"
+                  />
+                </div>
 
-            {/* Middle Section */}
-            <div className="grid md:grid-cols-3 gap-6 mb-8">
-              <div>
-                <label className="block text-sm font-bold mb-1">Price</label>
-                <Field
-                  type="number"
-                  name="price"
-                  placeholder="Price"
-                  className="w-full p-3 rounded-full placeholder:text-gray-500"
-                  style={{ backgroundColor: "#E5E5E5" }}
-                />
-                <ErrorMessage
-                  name="price"
-                  component="p"
-                  className="text-red-500 text-sm"
-                />
+                <div>
+                  <label className="block text-sm font-bold mb-2">
+                    How to Use
+                  </label>
+                  <Field
+                    as="textarea"
+                    name="howToUse"
+                    placeholder="Write here..."
+                    className="w-full p-4 rounded-lg h-32"
+                    style={{ backgroundColor: "#E5E5E5" }}
+                  />
+                  <ErrorMessage
+                    name="howToUse"
+                    component="p"
+                    className="text-red-500 text-sm"
+                  />
+                </div>
               </div>
 
-              <div>
-                <label className="block text-sm font-bold mb-1">Quantity</label>
-                <Field
-                  type="text"
-                  name="quantity"
-                  placeholder="Quantity"
-                  className="w-full p-3 rounded-full placeholder:text-gray-500"
-                  style={{ backgroundColor: "#E5E5E5" }}
-                />
-                <ErrorMessage
-                  name="quantity"
-                  component="p"
-                  className="text-red-500 text-sm"
-                />
+              {/* Buttons */}
+              <div className="flex gap-3">
+                <button
+                  type="reset"
+                  className="w-1/2 p-4 border border-gray-400 rounded-full hover:bg-gray-100 transition"
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="submit"
+                  className="w-1/2 p-4 bg-[#298E9E] text-white rounded-full hover:bg-[#298E9E] transition"
+                >
+                  Submit
+                </button>
               </div>
-
-              <div>
-                <label className="block text-sm font-bold mb-1">
-                  Expiry Date
-                </label>
-                <Field
-                  type="date"
-                  name="expiryDate"
-                  className="w-full p-3 rounded-full"
-                  style={{ backgroundColor: "#E5E5E5" }}
-                />
-                <ErrorMessage
-                  name="expiryDate"
-                  component="p"
-                  className="text-red-500 text-sm"
-                />
-              </div>
-            </div>
-
-            {/* Description */}
-            <div className="grid md:grid-cols-2 gap-6 mb-10">
-              <div>
-                <label className="block text-sm font-bold mb-2">Benefits</label>
-                <Field
-                  as="textarea"
-                  name="benefits"
-                  placeholder="Write here..."
-                  className="w-full p-4 rounded-lg h-32"
-                  style={{ backgroundColor: "#E5E5E5" }}
-                />
-                <ErrorMessage
-                  name="benefits"
-                  component="p"
-                  className="text-red-500 text-sm"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-bold mb-2">
-                  How to Use
-                </label>
-                <Field
-                  as="textarea"
-                  name="howToUse"
-                  placeholder="Write here..."
-                  className="w-full p-4 rounded-lg h-32"
-                  style={{ backgroundColor: "#E5E5E5" }}
-                />
-                <ErrorMessage
-                  name="howToUse"
-                  component="p"
-                  className="text-red-500 text-sm"
-                />
-              </div>
-            </div>
-
-            {/* Buttons */}
-            <div className="flex gap-3">
-              <button
-                type="reset"
-                className="w-1/2 p-4 border border-gray-400 rounded-full hover:bg-gray-100 transition"
-              >
-                Cancel
-              </button>
-
-              <button
-                type="submit"
-                className="w-1/2 p-4 bg-[#298E9E] text-white rounded-full hover:bg-[#298E9E] transition"
-              >
-                Submit
-              </button>
-            </div>
-          </Form>
-        )}
+            </Form>
+          );
+        }}
       </Formik>
     </div>
   );
