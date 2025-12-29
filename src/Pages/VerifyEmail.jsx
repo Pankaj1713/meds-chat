@@ -1,20 +1,26 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { message } from 'antd';
-import { resendEmail, verifyEmailOtp } from '../../services/Auth/AuthServices'; // make sure this exists
+import React, { useEffect, useRef, useState } from "react";
+import { message } from "antd";
+import { verifyEmailOtp } from "../../services/Auth/AuthServices"; // make sure this exists
 import Cookies from "js-cookie";
-import { useNavigate } from 'react-router-dom';
-import { useSelector } from 'react-redux';
+import { useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
+import { toast } from "react-toastify";
+import {
+  RESEND_EMAIL_OTP,
+  VERIFY_EMAIL_OTP,
+} from "../../services/Auth/AuthEndPoints";
+import axiosInstance from "../../services/AxiosInstance";
 const VerifyEmail = () => {
   const [otp, setOtp] = useState(["", "", "", ""]);
   const [loading, setLoading] = useState(false);
-const token = Cookies.get("auth_token"); 
-const inputRefs = useRef([]);
+  const [resendLoading, setResendLoading] = useState(false);
+  const token = Cookies.get("auth_token");
+  const inputRefs = useRef([]);
   const handleChange = (index, value) => {
     if (/^\d*$/.test(value)) {
       const newOtp = [...otp];
       newOtp[index] = value;
       setOtp(newOtp);
-
     }
     if (value && index < 3) {
       inputRefs.current[index + 1].focus();
@@ -26,80 +32,111 @@ const inputRefs = useRef([]);
     }
   };
   const navigate = useNavigate();
-const email = useSelector((state) => state?.auth?.email);
+  const email = useSelector((state) => state?.auth?.email);
   const [seconds, setSeconds] = useState(30);
 
   const handleVerify = async () => {
-    const enteredOtp = otp.join("");
-    if (enteredOtp.length !== 4) {
-      message.error("Enter 4-digit OTP");
+    const otpString = otp.join("");
+    if (otpString.length < 4) {
+      toast.error("Please enter complete OTP");
       return;
     }
 
-
     try {
       setLoading(true);
-      const res = await verifyEmailOtp({ otp: enteredOtp });
-      if (res) {
-         
+      const response = await axiosInstance.post(
+        `/${VERIFY_EMAIL_OTP}`,
+        { otp: otpString },
+        {
+          headers: {
+            Authorization: `Bearer ${token}` || "",
+            "Content-Type": "application/x-www-form-urlencoded",
+            Accept: "application/json",
+          },
+        }
+      );
+      if (response) {
+        message.success("Email verified successfully!");
         navigate("/kycDoc");
-        // Navigate to next page if needed
       } else {
-        message.error(res.message || "Verification failed!");
+        toast.error(response?.message || "Invalid OTP");
       }
     } catch (err) {
-      message.error(err.message || "Something went wrong!");
+      toast.error(err.response?.data?.message || "Failed to verify OTP");
     } finally {
       setLoading(false);
     }
   };
 
-
-    useEffect(() => {
+  useEffect(() => {
     const t = setInterval(() => setSeconds((s) => (s > 0 ? s - 1 : 0)), 1000);
     return () => clearInterval(t);
   }, []);
 
+  useEffect(() => {
+    let interval;
 
-      useEffect(() => {
-  let interval;
+    if (seconds > 0) {
+      interval = setInterval(() => {
+        setSeconds((prev) => prev - 1);
+      }, 1000);
+    }
 
-  if (seconds > 0) {
-    interval = setInterval(() => {
-      setSeconds((prev) => prev - 1);
-    }, 1000);
-  }
+    return () => clearInterval(interval);
+  }, [seconds]);
 
-  return () => clearInterval(interval);
-}, [seconds]);
+  const handleResend = async () => {
+    try {
+      setResendLoading(true);
 
-const handleResend = async() => {
- 
-  await resendEmail()
+      const response = await axiosInstance.post(
+        RESEND_EMAIL_OTP,
+        {},
+        {
+          headers: {
+            Authorization: `Bearer ${token}` || "",
+            "Content-Type": "application/x-www-form-urlencoded",
+            Accept: "application/json",
+          },
+        }
+      );
 
-  setSeconds(30); // restart timer
-};
-
-
+      if (response?.data?.statusCode === 200) {
+        toast.success("OTP resent successfully!");
+        setSeconds(30);
+      } else {
+        toast.error(response?.data?.message || "Failed to resend OTP");
+      }
+    } catch (err) {
+      console.error("RESEND EMAIL ERROR:", err);
+      toast.error(err.response?.data?.message || "Failed to resend OTP");
+    } finally {
+      setResendLoading(false);
+    }
+  };
 
   return (
     <>
-      <div className='flex flex-col justify-between h-screen'>
-        <div className='flex flex-col items-center justify-center p-5 md:p-15 gap-5 md:gap-8' >
-          <div className='flex gap-2'>
-            <div><img src="/logoLeft.svg" alt="" /></div>
-            <div><img src="/logoRight.svg" alt="" /></div>
+      <div className="flex flex-col justify-between h-screen">
+        <div className="flex flex-col items-center justify-center p-5 md:p-15 gap-5 md:gap-8">
+          <div className="flex gap-2">
+            <div>
+              <img src="/logoLeft.svg" alt="" />
+            </div>
+            <div>
+              <img src="/logoRight.svg" alt="" />
+            </div>
           </div>
 
-          <div className='border border-[#E5E5E5] bg-[] p-8 gap-3 flex flex-col rounded-[24px] w-full md:w-[41%]'>
-            <div className='flex flex-col gap-2'>
-              <div className='text-[20px] font-bold'>Verify Email Id</div>
-              <div className='text-[14px] text-[#5F5F5F] font-medium'>
+          <div className="border border-[#E5E5E5] bg-[] p-8 gap-3 flex flex-col rounded-[24px] w-full md:w-[41%]">
+            <div className="flex flex-col gap-2">
+              <div className="text-[20px] font-bold">Verify Email Id</div>
+              <div className="text-[14px] text-[#5F5F5F] font-medium">
                 Enter the OTP we send you on you email id {email?.email}
               </div>
             </div>
 
-            <div className='flex  gap-3'>
+            <div className="flex gap-3 justify-center">
               {otp.map((digit, index) => (
                 <input
                   key={index}
@@ -108,7 +145,7 @@ const handleResend = async() => {
                   value={digit}
                   ref={(el) => (inputRefs.current[index] = el)}
                   onChange={(e) => handleChange(index, e.target.value)}
-                  className='text-[#5F5F5F] bg-[#FAF9F9] p-4 border border-[#E5E5E5] rounded-[12px] w-[10%] text-center'
+                  className="text-[#5F5F5F] bg-[#FAF9F9] p-4 border border-[#E5E5E5] rounded-[12px] w-[10%] text-center"
                 />
               ))}
             </div>
@@ -117,34 +154,35 @@ const handleResend = async() => {
               <button
                 onClick={handleVerify}
                 disabled={loading}
-                className='text-[#FFFFFF] text-[14px] bg-[#298E9E] p-4 rounded-[100px] w-full mt-4'
+                className="text-[#FFFFFF] text-[14px] bg-[#298E9E] p-4 rounded-[100px] w-full mt-4"
               >
                 {loading ? "Verifying..." : "Verify"}
               </button>
             </div>
 
-           
-          <div className="text-center text-xs text-muted">
-  {seconds > 0 ? (
-    <>
-      Resend opt in{" "}
-      <span className="font-medium text-heading">
-        00:{String(seconds).padStart(2, "0")}
-      </span>
-    </>
-  ) : (
-    <button
-      onClick={handleResend}
-      className="font-medium cursor-pointer text-primary underline"
-    >
-      Resend Code
-    </button>
-  )}
-</div>
+            <div className="text-center text-xs text-muted">
+              {seconds > 0 ? (
+                <>
+                  Resend otp in{" "}
+                  <span className="font-medium text-heading">
+                    00:{String(seconds).padStart(2, "0")}
+                  </span>
+                </>
+              ) : (
+                <button
+                  onClick={handleResend}
+                  className="font-medium cursor-pointer text-primary underline"
+                >
+                  Resend Code
+                </button>
+              )}
+            </div>
           </div>
         </div>
-        <div className='flex justify-center'>
-          <div className='text-[14px] font-regular py-5'>© 2025 Meds 15. All rights reserved</div>
+        <div className="flex justify-center">
+          <div className="text-[14px] font-regular py-5">
+            © 2025 Meds 15. All rights reserved
+          </div>
         </div>
       </div>
     </>

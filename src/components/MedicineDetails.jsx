@@ -21,11 +21,9 @@ const MedicineDetails = () => {
 
   useEffect(() => {
     const fetchMedicineDetails = async () => {
-      console.log("Fetched medicineId:", id);
       try {
         setLoading(true);
         const data = await getMedicineById(id);
-        console.log("Medicine API Response:", data); // ✅ check response structure
         if (data?.data) {
           // backend me actual medicine object kis key me aa raha hai, uske hisaab se set karo
           setMedicineData(data.data);

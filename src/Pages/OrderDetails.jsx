@@ -52,7 +52,6 @@ const OrderDetails = () => {
     try {
       const payload =
         Array.isArray(items) && items.length > 0 ? { items } : undefined;
-      console.log({ payload });
       await putAPI(`pharmacy/orders/accept?orderId=${id}`, payload);
 
       setAccepted(true);

@@ -7,6 +7,7 @@ import { message } from "antd";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { loginSuccess } from "../store/profileSlice";
+import { toast } from "react-toastify";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -14,7 +15,7 @@ const Login = () => {
   const title = useSelector((state) => state.auth.user);
 
   useEffect(() => {
-    const token = localStorage.getItem("bzybeToken");
+    const token = localStorage.getItem("medsPharmacyToken");
     if (token) {
       navigate("/", { replace: true });
     }
@@ -38,15 +39,15 @@ const Login = () => {
           })
         );
         if (res) {
-          console.log("Login response:", res);
-          localStorage.setItem("bzybeToken", res.data.token);
+          localStorage.setItem("medsPharmacyToken", res.data.token);
 
           navigate("/");
         } else {
-          message.error(res.message || "Invalid credentials!");
+          console.error(res.message || "Invalid credentials!");
         }
       } catch (err) {
-        message.error(err.message || "Something went wrong!");
+        console.error(err.message || "Something went wrong!");
+        toast.error(err.message || "Something went wrong!");
       }
     },
   });
@@ -82,6 +83,12 @@ const Login = () => {
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
             />
+            {formik.touched.email && formik.errors.email && (
+              <div className="text-red-500 text-[12px] mt-1">
+                {formik.errors.email}
+              </div>
+            )}
+
             <input
               type="password"
               name="password"
@@ -91,6 +98,12 @@ const Login = () => {
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
             />
+            {formik.touched.password && formik.errors.password && (
+              <div className="text-red-500 text-[12px] mt-1">
+                {formik.errors.password}
+              </div>
+            )}
+
             <button
               type="submit"
               className="text-[#FFFFFF] text-[14px] bg-[#298E9E] p-4 rounded-[100px] w-full mt-3 cursor-pointer"

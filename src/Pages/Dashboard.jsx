@@ -1,80 +1,78 @@
 import React, { useEffect, useState } from "react";
-import {  getDashboard } from "../../services/Admin/adminServices";
+import { getDashboard } from "../../services/Admin/adminServices";
 
 const Dashboard = () => {
   const orders = [
-  {
-    id: 1,
-    patientName: "John Doe",
-    orderId: "#323333",
-    date: "12/Aug/2025",
-    medicines: "10",
-    prescription: "Yes",
-    price: "Rs. 300",
-    action: "/eye.svg",
-  },
-  {
-    id: 2,
-    patientName: "John Doe",
-    orderId: "#323333",
-    date: "12/Aug/2025",
-    medicines: "10",
-    prescription: "Yes",
-    price: "Rs. 300",
-    action: "/eye.svg",
-  },
-  {
-    id: 3,
-    patientName: "John Doe",
-    orderId: "#323333",
-    date: "12/Aug/2025",
-    medicines: "10",
-    prescription: "Yes",
-    price: "Rs. 300",
-    action: "/eye.svg",
-  },
-  {
-    id: 4,
-    patientName: "John Doe",
-    orderId: "#323333",
-    date: "12/Aug/2025",
-    medicines: "10",
-    prescription: "Yes",
-    price: "Rs. 300",
-    action: "/eye.svg",
-  },
-  {
-    id: 5,
-    patientName: "John Doe",
-    orderId: "#323333",
-    date: "12/Aug/2025",
-    medicines: "10",
-    prescription: "Yes",
-    price: "Rs. 300",
-    action: "/eye.svg",
-  },
-];
-const [da,setDa]=useState({
-  order:"",
-  medicines:""
-})
+    {
+      id: 1,
+      patientName: "John Doe",
+      orderId: "#323333",
+      date: "12/Aug/2025",
+      medicines: "10",
+      prescription: "Yes",
+      price: "Rs. 300",
+      action: "/eye.svg",
+    },
+    {
+      id: 2,
+      patientName: "John Doe",
+      orderId: "#323333",
+      date: "12/Aug/2025",
+      medicines: "10",
+      prescription: "Yes",
+      price: "Rs. 300",
+      action: "/eye.svg",
+    },
+    {
+      id: 3,
+      patientName: "John Doe",
+      orderId: "#323333",
+      date: "12/Aug/2025",
+      medicines: "10",
+      prescription: "Yes",
+      price: "Rs. 300",
+      action: "/eye.svg",
+    },
+    {
+      id: 4,
+      patientName: "John Doe",
+      orderId: "#323333",
+      date: "12/Aug/2025",
+      medicines: "10",
+      prescription: "Yes",
+      price: "Rs. 300",
+      action: "/eye.svg",
+    },
+    {
+      id: 5,
+      patientName: "John Doe",
+      orderId: "#323333",
+      date: "12/Aug/2025",
+      medicines: "10",
+      prescription: "Yes",
+      price: "Rs. 300",
+      action: "/eye.svg",
+    },
+  ];
+  const [da, setDa] = useState({
+    order: "",
+    medicines: "",
+  });
 
-const datas = async()=>{
-
-  try {
-    const res = await getDashboard()
-    console.log("res",res?.data?.orders)
-setDa({
-  order:res?.data?.orders,
-  medicines:res?.data?.medicines,
-})
-  } catch (error) {
-    console.log(error)
-  }
-}
-useEffect(()=>{
-datas()
-},[])
+  const datas = async () => {
+    try {
+      const res = await getDashboard();
+      setDa({
+        order: res?.data?.orders,
+        medicines: res?.data?.medicines,
+      });
+    } catch (error) {
+      console.error(error);
+    }
+  };
+  useEffect(() => {
+    datas();
+  }, []);
   return (
     <>
       <div className="bg-[#FAF9F9] px-5 py-5 flex flex-col gap-5">
@@ -82,7 +80,9 @@ datas()
           <div className="text-[#298E9E] font-semibold text-[32px]">
             Dashboard
           </div>
-          <div className="text-[#5F5F5F] font-regular text-[16px]">Welcome to Meds 15</div>
+          <div className="text-[#5F5F5F] font-regular text-[16px]">
+            Welcome to Meds 15
+          </div>
         </div>
         <div className="w-full flex flex-col gap-5">
           <div className="flex flex-col lg:flex-row gap-4">
@@ -112,7 +112,6 @@ datas()
                 <img src="/yellowCircle.svg" alt="Good" />
 
                 {/* Overlay image, centered */}
-               
               </div>
 
               <div className="text-[#1E1E1E] text-[24px] font-semibold text-center mt-2">
@@ -128,7 +127,6 @@ datas()
                 <img src="/medicineAvail.svg" alt="Good" />
 
                 {/* Overlay image, centered */}
-              
               </div>
 
               <div className="text-[#1E1E1E] text-[24px] font-semibold text-center mt-2">
@@ -144,7 +142,6 @@ datas()
                 <img src="/medicalStorage.svg" alt="Good" />
 
                 {/* Overlay image, centered */}
-                
               </div>
 
               <div className="text-[#1E1E1E] text-[24px] font-semibold text-center mt-2">
@@ -174,7 +171,7 @@ datas()
               <div className="flex w-full justify-between bg-[#6AD39D1A] p-2 rounded-[12px]">
                 <div className="flex gap-3 items-center  w-full ">
                   <div className="text-[20px] font-bold text-[#FFFFFF] bg-[#6AD39D] rounded-[12px] px-3 py-2">
-                 {da?.order}
+                    {da?.order}
                   </div>
                   <div className="text-[#1E1E1E] text-[16px] font-semibold">
                     New Orders
@@ -244,47 +241,77 @@ datas()
             </div>
             <div className="border border-[#E5E5E5]"></div>
             <div className="px-4 py-4">
-  {/* ✅ Responsive Table Wrapper */}
-<div className="table-wrapper">
-  <table className="responsive-table">
-
-      <thead>
-        <tr>
-          <th className="text-[16px] font-semibold px-4 py-3 text-left border-b border-[#E5E5E5]">#</th>
-          <th className="text-[16px] font-semibold px-4 py-3 text-left border-b border-[#E5E5E5]">Patient Name</th>
-          <th className="text-[16px] font-semibold px-4 py-3 text-left border-b border-[#E5E5E5]">Order Id</th>
-          <th className="text-[16px] font-semibold px-4 py-3 text-left border-b border-[#E5E5E5]">Date</th>
-          <th className="text-[16px] font-semibold px-4 py-3 text-left border-b border-[#E5E5E5]">Medicines</th>
-          <th className="text-[16px] font-semibold px-4 py-3 text-left border-b border-[#E5E5E5]">Prescription</th>
-          <th className="text-[16px] font-semibold px-4 py-3 text-left border-b border-[#E5E5E5]">Price</th>
-          <th className="text-[16px] font-semibold px-4 py-3 text-left border-b border-[#E5E5E5]">Action</th>
-        </tr>
-      </thead>
-      <tbody>
-        {orders.map((order, index) => (
-          <tr
-            key={order.id}
-            className={`hover:bg-[#F8F8F8] ${
-              index === orders.length - 1 ? "" : "border-b border-[#E5E5E5]"
-            }`}
-          >
-            <td className="px-4 py-3 text-[16px] text-[#5F5F5F]">{order.id}</td>
-            <td className="px-4 py-3 text-[16px] text-[#5F5F5F]">{order.patientName}</td>
-            <td className="px-4 py-3 text-[16px] text-[#5F5F5F]">{order.orderId}</td>
-            <td className="px-4 py-3 text-[16px] text-[#5F5F5F]">{order.date}</td>
-            <td className="px-4 py-3 text-[16px] text-[#5F5F5F]">{order.medicines}</td>
-            <td className="px-4 py-3 text-[16px] text-[#5F5F5F]">{order.prescription}</td>
-            <td className="px-4 py-3 text-[16px] text-[#5F5F5F]">{order.price}</td>
-            <td className="px-4 py-3 text-[16px] cursor-pointer">
-              <img src={order.action} alt="Action" />
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  </div>
-</div>
-
+              {/* ✅ Responsive Table Wrapper */}
+              <div className="table-wrapper">
+                <table className="responsive-table">
+                  <thead>
+                    <tr>
+                      <th className="text-[16px] font-semibold px-4 py-3 text-left border-b border-[#E5E5E5]">
+                        #
+                      </th>
+                      <th className="text-[16px] font-semibold px-4 py-3 text-left border-b border-[#E5E5E5]">
+                        Patient Name
+                      </th>
+                      <th className="text-[16px] font-semibold px-4 py-3 text-left border-b border-[#E5E5E5]">
+                        Order Id
+                      </th>
+                      <th className="text-[16px] font-semibold px-4 py-3 text-left border-b border-[#E5E5E5]">
+                        Date
+                      </th>
+                      <th className="text-[16px] font-semibold px-4 py-3 text-left border-b border-[#E5E5E5]">
+                        Medicines
+                      </th>
+                      <th className="text-[16px] font-semibold px-4 py-3 text-left border-b border-[#E5E5E5]">
+                        Prescription
+                      </th>
+                      <th className="text-[16px] font-semibold px-4 py-3 text-left border-b border-[#E5E5E5]">
+                        Price
+                      </th>
+                      <th className="text-[16px] font-semibold px-4 py-3 text-left border-b border-[#E5E5E5]">
+                        Action
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {orders.map((order, index) => (
+                      <tr
+                        key={order.id}
+                        className={`hover:bg-[#F8F8F8] ${
+                          index === orders.length - 1
+                            ? ""
+                            : "border-b border-[#E5E5E5]"
+                        }`}
+                      >
+                        <td className="px-4 py-3 text-[16px] text-[#5F5F5F]">
+                          {order.id}
+                        </td>
+                        <td className="px-4 py-3 text-[16px] text-[#5F5F5F]">
+                          {order.patientName}
+                        </td>
+                        <td className="px-4 py-3 text-[16px] text-[#5F5F5F]">
+                          {order.orderId}
+                        </td>
+                        <td className="px-4 py-3 text-[16px] text-[#5F5F5F]">
+                          {order.date}
+                        </td>
+                        <td className="px-4 py-3 text-[16px] text-[#5F5F5F]">
+                          {order.medicines}
+                        </td>
+                        <td className="px-4 py-3 text-[16px] text-[#5F5F5F]">
+                          {order.prescription}
+                        </td>
+                        <td className="px-4 py-3 text-[16px] text-[#5F5F5F]">
+                          {order.price}
+                        </td>
+                        <td className="px-4 py-3 text-[16px] cursor-pointer">
+                          <img src={order.action} alt="Action" />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </div>
         </div>
       </div>

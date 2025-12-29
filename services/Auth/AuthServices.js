@@ -1,20 +1,27 @@
 // 📁 src/services/Auth/AuthServices.js
 import axiosInstance from "../AxiosInstance";
-import { LOGIN, REGISTER,VERIFY_PHONE_OTP,VERIFY_EMAIL_OTP, RESEND_EMAIL_OTP, RESEND_PHONE_OTP  } from "../Auth/AuthEndPoints";
+import {
+  LOGIN,
+  REGISTER,
+  VERIFY_PHONE_OTP,
+  VERIFY_EMAIL_OTP,
+  RESEND_EMAIL_OTP,
+  RESEND_PHONE_OTP,
+} from "../Auth/AuthEndPoints";
 import Cookies from "js-cookie";
 import { KYC } from "../Admin/adminEndPoints";
-const token = Cookies.get("auth_token"); 
+const token = Cookies.get("auth_token");
 
-
-
- // Debug: Log the token value
+// Debug: Log the token value
 export const verifyEmailOtp = async (values) => {
   try {
-    const response = await axiosInstance.post(`/${VERIFY_EMAIL_OTP}`, values , { headers: {
-          Authorization: `Bearer ${token}` || "",
-          "Content-Type": "application/x-www-form-urlencoded",
-          Accept: "application/json",
-        }});
+    const response = await axiosInstance.post(`/${VERIFY_EMAIL_OTP}`, values, {
+      headers: {
+        Authorization: `Bearer ${token}` || "",
+        "Content-Type": "application/x-www-form-urlencoded",
+        Accept: "application/json",
+      },
+    });
     return response.data;
   } catch (error) {
     if (error.response && error.response.data) {
@@ -23,7 +30,6 @@ export const verifyEmailOtp = async (values) => {
     throw new Error("Something went wrong");
   }
 };
-
 
 // Register API
 export const registerPharmacy = async (values) => {
@@ -36,7 +42,7 @@ export const registerPharmacy = async (values) => {
   } catch (error) {
     if (error.response && error.response.data) {
       // return the response data instead of throwing
-      return error.response.data; 
+      return error.response.data;
     }
     console.error("❌ Register API Error:", error);
     throw new Error("Something went wrong");
@@ -53,8 +59,7 @@ export const loginPharmacy = async (values) => {
 
     // ✅ Save token after login
     if (response.data?.data?.token) {
-      localStorage.setItem("bzybeToken", response.data.data.token);
-      console.log("✅ Token saved:", response.data.data.token);
+      localStorage.setItem("medsPharmacyToken", response.data.data.token);
     } else {
       console.warn("⚠️ No token found in login response:", response.data);
     }
@@ -66,12 +71,10 @@ export const loginPharmacy = async (values) => {
   }
 };
 
-
-
 export const logoutPharmacy = async () => {
   try {
     const response = await axiosInstance.post(`pharmacy/auth/logout`);
-    localStorage.removeItem("bzybeToken"); // remove token on logout
+    localStorage.removeItem("medsPharmacyToken"); // remove token on logout
     return response.data;
   } catch (error) {
     console.error("❌ Logout API Error:", error);
@@ -79,17 +82,15 @@ export const logoutPharmacy = async () => {
   }
 };
 
-
-
-
-
 export const kycUpload = async (data) => {
   try {
-    const response = await axiosInstance.post(KYC, data,{ headers: {
-          Authorization: `Bearer ${token}` || "",
-          "Content-Type": "application/x-www-form-urlencoded",
-          Accept: "application/json",
-        }});
+    const response = await axiosInstance.post(KYC, data, {
+      headers: {
+        Authorization: `Bearer ${token}` || "",
+        "Content-Type": "application/x-www-form-urlencoded",
+        Accept: "application/json",
+      },
+    });
     return response.data;
   } catch (error) {
     console.error("Error updating bank details:", error.response || error);
@@ -97,34 +98,39 @@ export const kycUpload = async (data) => {
   }
 };
 
-
-
-export const resendEmail=async()=>{
+export const resendEmail = async () => {
   try {
-        const response = await axiosInstance.post(RESEND_EMAIL_OTP,{},{ headers: {
+    const response = await axiosInstance.post(
+      RESEND_EMAIL_OTP,
+      {},
+      {
+        headers: {
           Authorization: `Bearer ${token}` || "",
           "Content-Type": "application/x-www-form-urlencoded",
           Accept: "application/json",
-        }});
+        },
+      }
+    );
     return response.data;
   } catch (error) {
-      console.error("Error updating bank details:", error.response || error);
+    console.error("Error updating bank details:", error.response || error);
     throw error;
   }
-}
-
-
-
-
-
+};
 
 export const verifyPhoneOtp = async (otp) => {
   try {
-    const response = await axiosInstance.post(`/${VERIFY_PHONE_OTP}`, { otp }, { headers: {
+    const response = await axiosInstance.post(
+      `/${VERIFY_PHONE_OTP}`,
+      { otp },
+      {
+        headers: {
           Authorization: `Bearer ${token}` || "",
           "Content-Type": "application/x-www-form-urlencoded",
           Accept: "application/json",
-        }});
+        },
+      }
+    );
     return response.data;
   } catch (error) {
     console.error("❌ Verify Phone OTP API Error:", error);
@@ -132,17 +138,22 @@ export const verifyPhoneOtp = async (otp) => {
   }
 };
 
-export const resendphone=async()=>{
+export const resendphone = async () => {
   try {
-    console.log("Auth in:", token);
-        const response = await axiosInstance.post(RESEND_PHONE_OTP,{}, { headers: {
+    const response = await axiosInstance.post(
+      RESEND_PHONE_OTP,
+      {},
+      {
+        headers: {
           Authorization: `Bearer ${token}` || "",
           "Content-Type": "application/x-www-form-urlencoded",
           Accept: "application/json",
-        }});
+        },
+      }
+    );
     return response.data;
   } catch (error) {
-      console.error("Error updating bank details:", error.response || error);
+    console.error("Error updating bank details:", error.response || error);
     throw error;
   }
-}
+};

@@ -21,7 +21,6 @@ const Orders = () => {
     try {
       setLoading(true);
       const res = await getOrders(currentPage, query);
-      console.log("✅ Fetched Orders:");
       setOrders(res?.data?.orders);
       setTotalItems(res?.data?.count || 0);
     } catch (error) {

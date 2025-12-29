@@ -6,7 +6,7 @@ const axiosInstance = axios.create({
 
 axiosInstance.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem("bzybeToken");
+    const token = localStorage.getItem("medsPharmacyToken");
     if (token) {
       config.headers["Authorization"] = `Bearer ${token}`;
     }
@@ -27,7 +27,7 @@ axiosInstance.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response && error.response.status === 401) {
-      localStorage.removeItem("bzybeToken");
+      localStorage.removeItem("medsPharmacyToken");
       // window.location.replace("/");
     }
     return Promise.reject(error);

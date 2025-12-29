@@ -34,7 +34,6 @@ export const deleteAPI = (endpoint, params) => {
 export const getPharmacyProfile = async () => {
   try {
     const response = await axiosInstance.get(PROFILE);
-    console.log("✅ Profile fetched:", response.data);
     return response.data;
   } catch (error) {
     console.error("❌ Error fetching profile:", error.response || error);
@@ -46,7 +45,6 @@ export const getPharmacyProfile = async () => {
 export const updatePharmacyProfile = async (data) => {
   try {
     const response = await axiosInstance.put(PROFILE, data);
-    console.log("✅ Profile updated:", response.data);
     return response.data;
   } catch (error) {
     console.error("❌ Error updating profile:", error.response || error);
@@ -79,7 +77,7 @@ export const getCategories = async () => {
 // ✅ Add new medicine
 export const addMedicine = async (data) => {
   try {
-    const token = localStorage.getItem("bzybeToken");
+    const token = localStorage.getItem("medsPharmacyToken");
     const headers = {
       Authorization: token ? `Bearer ${token}` : "",
       "Content-Type": "multipart/form-data",
@@ -162,7 +160,6 @@ export const addBankDetails = async (data) => {
 export const getBankDetails = async () => {
   try {
     const response = await axiosInstance.get(BANKING_DETAILS);
-    console.log("✅ Banking details response:", response.data);
     return response.data;
   } catch (error) {
     console.error("❌ Error fetching bank details:", error.response || error);
@@ -233,7 +230,6 @@ export const getCoupon = async (currentPage, search) => {
     const response = await axiosInstance.get(
       `${COUPONS}?page=${currentPage}&limit=${10}&search=${search}`
     );
-    console.log("✅ Coupons fetched:");
     return response.data;
   } catch (error) {
     console.error("Error fetching coupons:", error);
@@ -244,7 +240,6 @@ export const getCoupon = async (currentPage, search) => {
 export const addCoupon = async (data) => {
   try {
     const response = await axiosInstance.post(`${COUPONS}`, data);
-    console.log("✅ Coupon added:");
     return response.data;
   } catch (error) {
     console.error("Error fetching coupons:", error);

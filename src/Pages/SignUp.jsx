@@ -6,17 +6,17 @@ import { message } from "antd";
 import { useNavigate } from "react-router-dom"; // ✅ Import useNavigate
 import Cookies from "js-cookie";
 import { useDispatch, useSelector } from "react-redux";
-import {setNumber}from "../store/profileSlice";
+import { setNumber } from "../store/profileSlice";
 import { toast } from "react-toastify";
 import PhoneInput from "react-phone-input-2";
-import 'react-phone-input-2/lib/style.css'
- import '../assets/ss.css';
+import "react-phone-input-2/lib/style.css";
+import "../assets/ss.css";
 
 const SignUp = () => {
   const [loading, setLoading] = useState(false);
   const [agree, setAgree] = useState(false);
-    const navigate = useNavigate(); // ✅ Initialize navigate
- const dispatch = useDispatch();
+  const navigate = useNavigate(); // ✅ Initialize navigate
+  const dispatch = useDispatch();
 
   const formik = useFormik({
     initialValues: {
@@ -39,14 +39,26 @@ const SignUp = () => {
 
     validationSchema: Yup.object({
       pharmacyName: Yup.string().required("Pharmacy name is required"),
-      drugLicenseNumber: Yup.string().required("Drug license number is required"),
-      contactPersonName: Yup.string().required("Contact person name is required"),
+      drugLicenseNumber: Yup.string().required(
+        "Drug license number is required"
+      ),
+      contactPersonName: Yup.string().required(
+        "Contact person name is required"
+      ),
       email: Yup.string().email("Invalid email").required("Email is required"),
       phoneNumber: Yup.string().required("Phone number is required"),
-      password: Yup.string().min(6, "Minimum 6 characters").required("Password is required"),
+
+      password: Yup.string()
+        .min(6, "Minimum 6 characters")
+        .required("Password is required"),
+
       confirmPassword: Yup.string()
-        .oneOf([Yup.ref("password"), null], "Passwords must match")
+        .oneOf([Yup.ref("password")], "Passwords must match")
         .required("Confirm your password"),
+
+      // ✅ TIME VALIDATION (ONLY HERE)
+      pharmacyOpenTime: Yup.string().required("Required"),
+      pharmacyCloseTime: Yup.string().required("Required"),
     }),
 
     onSubmit: async (values) => {
@@ -82,27 +94,25 @@ const SignUp = () => {
       try {
         setLoading(true);
         const res = await registerPharmacy(payload);
-   if(res){
-        // ✅ Dispatch phone number to Redux store
-        console.log("Registration Response:", res?.data?.token);
-        Cookies.set("auth_token", res?.data?.token)
-        
-      
-           
+        if (res) {
+          // ✅ Dispatch phone number to Redux store
+          Cookies.set("auth_token", res?.data?.token);
+
           formik.resetForm();
           setAgree(false);
-                  dispatch(
-                     setNumber({
-                       number: payload?.phoneNumber ,
-                       email: payload?.email,
-       })
-                   );
-              
-                    navigate("/VerifyPhone"); 
-   }
+          dispatch(
+            setNumber({
+              number: payload?.phoneNumber,
+              email: payload?.email,
+            })
+          );
 
+          navigate("/VerifyPhone");
+        }
       } catch (err) {
-        toast.error(err.response?.data?.message || err.message || "Something went wrong!");
+        toast.error(
+          err.response?.data?.message || err.message || "Something went wrong!"
+        );
       } finally {
         setLoading(false);
       }
@@ -125,7 +135,8 @@ const SignUp = () => {
           <div className="flex flex-col gap-2">
             <div className="text-[20px] font-bold">Sign Up as Pharmacy</div>
             <div className="text-[14px] text-[#5F5F5F] font-medium">
-              Curabitur malesuada mi finibus mauris dictum porttitor. Nam hendrerit risus augue, non pellentesque neque.
+              Curabitur malesuada mi finibus mauris dictum porttitor. Nam
+              hendrerit risus augue, non pellentesque neque.
             </div>
           </div>
 
@@ -140,7 +151,9 @@ const SignUp = () => {
               onBlur={formik.handleBlur}
             />
             {formik.touched.pharmacyName && formik.errors.pharmacyName && (
-              <div className="text-red-500 text-sm">{formik.errors.pharmacyName}</div>
+              <div className="text-red-500 text-sm">
+                {formik.errors.pharmacyName}
+              </div>
             )}
 
             <input
@@ -151,9 +164,12 @@ const SignUp = () => {
               value={formik.values.drugLicenseNumber}
               onChange={formik.handleChange}
             />
-            {formik.touched.drugLicenseNumber && formik.errors.drugLicenseNumber && (
-              <div className="text-red-500 text-sm">{formik.errors.drugLicenseNumber}</div>
-            )}
+            {formik.touched.drugLicenseNumber &&
+              formik.errors.drugLicenseNumber && (
+                <div className="text-red-500 text-sm">
+                  {formik.errors.drugLicenseNumber}
+                </div>
+              )}
 
             <div className="flex gap-2">
               <input
@@ -186,65 +202,35 @@ const SignUp = () => {
               <div className="text-red-500 text-sm">{formik.errors.email}</div>
             )}
 
+            <div className="w-full">
+              <PhoneInput
+                country="us"
+                value={`${formik.values.countryCode}${formik.values.phoneNumber}`}
+                onChange={(value, country) => {
+                  const dialCode = country?.dialCode || "";
 
+                  // remove dial code from number → keep only mobile digits
+                  let onlyNumber = value.startsWith(dialCode)
+                    ? value.slice(dialCode.length)
+                    : value;
+                  onlyNumber = onlyNumber.replace(/^0+/, "");
 
+                  formik.setFieldValue("countryCode", "+" + dialCode);
+                  formik.setFieldValue("phoneNumber", onlyNumber);
+                }}
+                inputClass="!w-full !bg-[#FAF9F9] !border !border-[#E5E5E5] !rounded-[50px] !py-4 !px-14 !text-[#5F5F5F] !text-[14px]"
+                buttonClass="!bg-transparent !border-none"
+                containerClass="!w-full"
+                dropdownClass="!text-black"
+                inputStyle={{ width: "100%" }}
+              />
+            </div>
 
-<div className="w-full">
-  <PhoneInput
-    country="us"
-    value={`${formik.values.countryCode}${formik.values.phoneNumber}`}
-    onChange={(value, country) => {
-      const dialCode = country?.dialCode || "";
-
-      // remove dial code from number → keep only mobile digits
-      let onlyNumber = value.startsWith(dialCode)
-        ? value.slice(dialCode.length)
-        : value;
-      onlyNumber = onlyNumber.replace(/^0+/, ""); 
-
-      formik.setFieldValue("countryCode", "+" + dialCode);
-      formik.setFieldValue("phoneNumber", onlyNumber);
-    }}
-    inputClass="!w-full !bg-[#FAF9F9] !border !border-[#E5E5E5] !rounded-[50px] !py-4 !px-14 !text-[#5F5F5F] !text-[14px]"
-    buttonClass="!bg-transparent !border-none"
-    containerClass="!w-full"
-    dropdownClass="!text-black"
-    inputStyle={{ width: "100%" }}
-  />
-</div>
-
-{formik.touched.phoneNumber && formik.errors.phoneNumber && (
-  <div className="text-red-500 text-sm">{formik.errors.phoneNumber}</div>
-)}
-
-
-
-
-            {/* <PhoneInput
-                    country={"us"}
-                    value={`${formik.values.countryCode}${formik.values.phoneNumber}`}
-                    onChange={(value, country) => {
-                      let dialCode = country.dialCode;
-                
-
-                      let onlyNumber = value.startsWith(dialCode)
-                        ? value.slice(dialCode.length)
-                        : value;
-
-                      onlyNumber = onlyNumber.replace(/^0+/, "");
-                       
-                      formik.setFieldValue("countryCode", "+" + dialCode);
-                     formik.setFieldValue("phoneNumber", onlyNumber);
-                    }}
-                    inputClass="form-control w-100 w-md-50"
-                    style={{ borderColor: "#0AB7EA" }}
-                  />
             {formik.touched.phoneNumber && formik.errors.phoneNumber && (
-              <div className="text-red-500 text-sm">{formik.errors.phoneNumber}</div>
-            )} */}
-
-
-
+              <div className="text-red-500 text-sm">
+                {formik.errors.phoneNumber}
+              </div>
+            )}
 
             <input
               type="text"
@@ -283,7 +269,9 @@ const SignUp = () => {
               onChange={formik.handleChange}
             />
             {formik.touched.password && formik.errors.password && (
-              <div className="text-red-500 text-sm">{formik.errors.password}</div>
+              <div className="text-red-500 text-sm">
+                {formik.errors.password}
+              </div>
             )}
 
             <input
@@ -294,30 +282,46 @@ const SignUp = () => {
               value={formik.values.confirmPassword}
               onChange={formik.handleChange}
             />
-            {formik.touched.confirmPassword && formik.errors.confirmPassword && (
-              <div className="text-red-500 text-sm">{formik.errors.confirmPassword}</div>
-            )}
+            {formik.touched.confirmPassword &&
+              formik.errors.confirmPassword && (
+                <div className="text-red-500 text-sm">
+                  {formik.errors.confirmPassword}
+                </div>
+              )}
 
             <div className="flex gap-2">
-              <input
-                type="time"
-                name="pharmacyOpenTime"
-                className="text-[#5F5F5F] bg-[#FAF9F9] w-full p-4 border border-[#E5E5E5] rounded-[50px]"
-                value={formik.values.pharmacyOpenTime}
-                onChange={formik.handleChange}
-              />
-              <input
-                type="time"
-                name="pharmacyCloseTime"
-                className="text-[#5F5F5F] bg-[#FAF9F9] w-full p-4 border border-[#E5E5E5] rounded-[50px]"
-                value={formik.values.pharmacyCloseTime}
-                onChange={formik.handleChange}
-              />
+              <div className="flex flex-col">
+                <input
+                  type="time"
+                  name="pharmacyOpenTime"
+                  className="text-[#5F5F5F] bg-[#FAF9F9] w-full p-4 border border-[#E5E5E5] rounded-[50px]"
+                  value={formik.values.pharmacyOpenTime}
+                  onChange={formik.handleChange}
+                />
+                {formik.touched.pharmacyOpenTime &&
+                  formik.errors.pharmacyOpenTime && (
+                    <div className="text-red-500 text-sm">
+                      {formik.errors.pharmacyOpenTime}
+                    </div>
+                  )}
+              </div>
+
+              <div className="flex flex-col">
+                <input
+                  type="time"
+                  name="pharmacyCloseTime"
+                  className="text-[#5F5F5F] bg-[#FAF9F9] w-full p-4 border border-[#E5E5E5] rounded-[50px]"
+                  value={formik.values.pharmacyCloseTime}
+                  onChange={formik.handleChange}
+                />
+                {formik.touched.pharmacyCloseTime &&
+                  formik.errors.pharmacyCloseTime && (
+                    <div className="text-red-500 text-sm">
+                      {formik.errors.pharmacyCloseTime}
+                    </div>
+                  )}
+              </div>
             </div>
-
-
-
-
 
             <div className="flex items-center space-x-2 mt-3">
               <input
@@ -335,7 +339,8 @@ const SignUp = () => {
                 and{" "}
                 <a href="/privacy" className="text-[#298E9E] hover:underline">
                   Privacy Policy
-                </a>.
+                </a>
+                .
               </label>
             </div>
 
@@ -349,7 +354,9 @@ const SignUp = () => {
           </form>
 
           <div className="flex justify-center gap-1">
-            <div className="text-[14px] text-[#5F5F5F]">Already have an account?</div>
+            <div className="text-[14px] text-[#5F5F5F]">
+              Already have an account?
+            </div>
             <a href="/Login" className="text-[#298E9E] hover:underline">
               Login
             </a>
@@ -358,7 +365,9 @@ const SignUp = () => {
       </div>
 
       <div className="flex justify-center">
-        <div className="text-[14px] font-regular py-5">© 2025 Meds 15. All rights reserved</div>
+        <div className="text-[14px] font-regular py-5">
+          © 2025 Meds 15. All rights reserved
+        </div>
       </div>
     </>
   );

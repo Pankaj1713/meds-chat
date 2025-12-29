@@ -17,7 +17,6 @@ const Medicines = () => {
   const query = useSelector((state) => state.search.query);
   const dispatch = useDispatch();
 
-  console.log({ query });
   useEffect(() => {
     const fetchMedicines = async () => {
       try {
