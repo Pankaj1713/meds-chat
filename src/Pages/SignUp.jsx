@@ -314,6 +314,7 @@ const SignUp = () => {
                   value={formik.values.pharmacyCloseTime}
                   onChange={formik.handleChange}
                 />
+
                 {formik.touched.pharmacyCloseTime &&
                   formik.errors.pharmacyCloseTime && (
                     <div className="text-red-500 text-sm">
