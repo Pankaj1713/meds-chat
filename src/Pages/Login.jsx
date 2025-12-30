@@ -1,5 +1,4 @@
 import React from "react";
-import { useEffect } from "react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { loginPharmacy } from "../../services/Auth/AuthServices";
@@ -14,12 +13,6 @@ const Login = () => {
   const dispatch = useDispatch();
   const title = useSelector((state) => state.auth.user);
 
-  useEffect(() => {
-    const token = localStorage.getItem("medsPharmacyToken");
-    if (token) {
-      navigate("/", { replace: true });
-    }
-  }, [navigate]);
   const formik = useFormik({
     initialValues: {
       email: "",
