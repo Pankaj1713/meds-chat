@@ -137,6 +137,7 @@ export const deleteMedicines = async (data) => {
 
 // ✅ Add new bank details
 export const addBankDetails = async (data) => {
+  const token = localStorage.getItem("auth_token");
   try {
     const response = await axiosInstance.post(BANKING_DETAILS, data, {
       headers: {
@@ -145,6 +146,7 @@ export const addBankDetails = async (data) => {
         Accept: "application/json",
       },
     });
+    localStorage.removeItem("auth_token");
     return response.data;
   } catch (error) {
     if (error.response?.status === 409) {

@@ -14,7 +14,6 @@ const VerifyEmail = () => {
   const [otp, setOtp] = useState(["", "", "", ""]);
   const [loading, setLoading] = useState(false);
   const [resendLoading, setResendLoading] = useState(false);
-  const token = Cookies.get("auth_token");
   const inputRefs = useRef([]);
   const handleChange = (index, value) => {
     if (/^\d*$/.test(value)) {
@@ -36,6 +35,7 @@ const VerifyEmail = () => {
   const [seconds, setSeconds] = useState(30);
 
   const handleVerify = async () => {
+    const token = localStorage.getItem("auth_token");
     const otpString = otp.join("");
     if (otpString.length < 4) {
       toast.error("Please enter complete OTP");
@@ -86,6 +86,7 @@ const VerifyEmail = () => {
   }, [seconds]);
 
   const handleResend = async () => {
+    const token = localStorage.getItem("auth_token");
     try {
       setResendLoading(true);
 

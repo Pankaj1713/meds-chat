@@ -96,7 +96,8 @@ const SignUp = () => {
         const res = await registerPharmacy(payload);
         if (res) {
           // ✅ Dispatch phone number to Redux store
-          Cookies.set("auth_token", res?.data?.token);
+          // Cookies.set("auth_token", res?.data?.token);
+          localStorage.setItem("auth_token", res?.data?.token);
 
           formik.resetForm();
           setAgree(false);

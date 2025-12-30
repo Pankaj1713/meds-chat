@@ -6,7 +6,6 @@ import {
   VERIFY_PHONE_OTP,
 } from "../../services/Auth/AuthEndPoints";
 import { useNavigate } from "react-router-dom";
-import Cookies from "js-cookie";
 import { toast } from "react-toastify";
 import { useSelector } from "react-redux";
 
@@ -15,7 +14,6 @@ const VerifyPhone = () => {
   const [loading, setLoading] = useState(false);
   const [seconds, setSeconds] = useState(30);
   const navigate = useNavigate();
-  const token = Cookies.get("auth_token");
   const number = useSelector((state) => state?.auth?.number);
   const countryCode = useSelector((state) => state?.auth?.countryCode);
 
@@ -33,6 +31,7 @@ const VerifyPhone = () => {
   };
 
   const handleVerify = async () => {
+    const token = localStorage.getItem("auth_token");
     const otpString = otp.join("");
     if (otpString.length < 4) {
       toast.error("Please enter complete OTP");
@@ -83,6 +82,7 @@ const VerifyPhone = () => {
   }, [seconds]);
 
   const handleResend = async () => {
+    const token = localStorage.getItem("auth_token");
     try {
       setLoading(true);
 

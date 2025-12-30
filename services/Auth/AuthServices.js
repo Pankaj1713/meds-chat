@@ -99,7 +99,7 @@ export const logoutPharmacy = async () => {
 // };
 export const kycUpload = async (data) => {
   try {
-    const token = Cookies.get("auth_token");
+    const token = localStorage.getItem("auth_token");
     const response = await axiosInstance.post(KYC, data, {
       headers: {
         Authorization: token ? `Bearer ${token}` : "",
