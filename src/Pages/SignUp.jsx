@@ -333,7 +333,7 @@ const SignUp = () => {
                 onChange={() => setAgree(!agree)}
                 className="w-4 h-4 text-[#CBB89B] border-gray-300 rounded focus:ring-[#CBB89B]"
               />
-              <label htmlFor="agree" className="text-[14px] text-gray-700">
+              <label htmlFor="agree" className="text-[14px] text-gray-700 pl-1">
                 I agree to the{" "}
                 <a href="/terms" className="text-[#298E9E] hover:underline">
                   Terms of Service
