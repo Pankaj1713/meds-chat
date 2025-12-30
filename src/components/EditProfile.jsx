@@ -70,7 +70,6 @@ const EditProfile = () => {
     try {
       const res = await getPharmacyProfile();
       const pharmacy = res.data.pharmacy;
-      console.log({ pharmacy });
 
       formik.setValues({
         name: pharmacy.pharmacyName || "",

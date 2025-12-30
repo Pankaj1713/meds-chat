@@ -82,15 +82,32 @@ export const logoutPharmacy = async () => {
   }
 };
 
+// export const kycUpload = async (data) => {
+//   try {
+//     const response = await axiosInstance.post(KYC, data, {
+//       headers: {
+//         Authorization: `Bearer ${token}` || "",
+//         "Content-Type": "application/x-www-form-urlencoded",
+//         Accept: "application/json",
+//       },
+//     });
+//     return response.data;
+//   } catch (error) {
+//     console.error("Error updating bank details:", error.response || error);
+//     throw error;
+//   }
+// };
 export const kycUpload = async (data) => {
   try {
+    const token = Cookies.get("auth_token");
     const response = await axiosInstance.post(KYC, data, {
       headers: {
-        Authorization: `Bearer ${token}` || "",
-        "Content-Type": "application/x-www-form-urlencoded",
+        Authorization: token ? `Bearer ${token}` : "",
+        "Content-Type": "application/json",
         Accept: "application/json",
       },
     });
+
     return response.data;
   } catch (error) {
     console.error("Error updating bank details:", error.response || error);
