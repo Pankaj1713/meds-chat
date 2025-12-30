@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { message } from "antd";
 import { verifyEmailOtp } from "../../services/Auth/AuthServices"; // make sure this exists
-import Cookies from "js-cookie";
+import OtpInput from "react-otp-input";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { toast } from "react-toastify";
@@ -11,7 +11,8 @@ import {
 } from "../../services/Auth/AuthEndPoints";
 import axiosInstance from "../../services/AxiosInstance";
 const VerifyEmail = () => {
-  const [otp, setOtp] = useState(["", "", "", ""]);
+  const [otp, setOtp] = useState("");
+
   const [loading, setLoading] = useState(false);
   const [resendLoading, setResendLoading] = useState(false);
   const inputRefs = useRef([]);
@@ -34,19 +35,53 @@ const VerifyEmail = () => {
   const email = useSelector((state) => state?.auth?.email);
   const [seconds, setSeconds] = useState(30);
 
+  // const handleVerify = async () => {
+  //   const token = localStorage.getItem("auth_token");
+  //   const otpString = otp.join("");
+  //   if (otpString.length < 4) {
+  //     toast.error("Please enter complete OTP");
+  //     return;
+  //   }
+
+  //   try {
+  //     setLoading(true);
+  //     const response = await axiosInstance.post(
+  //       `/${VERIFY_EMAIL_OTP}`,
+  //       { otp: otpString },
+  //       {
+  //         headers: {
+  //           Authorization: `Bearer ${token}` || "",
+  //           "Content-Type": "application/x-www-form-urlencoded",
+  //           Accept: "application/json",
+  //         },
+  //       }
+  //     );
+  //     if (response) {
+  //       message.success("Email verified successfully!");
+  //       navigate("/kycDoc");
+  //     } else {
+  //       toast.error(response?.message || "Invalid OTP");
+  //     }
+  //   } catch (err) {
+  //     toast.error(err.response?.data?.message || "Failed to verify OTP");
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
   const handleVerify = async () => {
     const token = localStorage.getItem("auth_token");
-    const otpString = otp.join("");
-    if (otpString.length < 4) {
+
+    if (otp.length < 4) {
       toast.error("Please enter complete OTP");
       return;
     }
 
     try {
       setLoading(true);
+
       const response = await axiosInstance.post(
         `/${VERIFY_EMAIL_OTP}`,
-        { otp: otpString },
+        { otp },
         {
           headers: {
             Authorization: `Bearer ${token}` || "",
@@ -55,6 +90,7 @@ const VerifyEmail = () => {
           },
         }
       );
+
       if (response) {
         message.success("Email verified successfully!");
         navigate("/kycDoc");
@@ -133,11 +169,11 @@ const VerifyEmail = () => {
             <div className="flex flex-col gap-2">
               <div className="text-[20px] font-bold">Verify Email Id</div>
               <div className="text-[14px] text-[#5F5F5F] font-medium">
-                Enter the OTP we send you on you email id {email?.email}
+                Enter the OTP we send on you email id {email?.email}
               </div>
             </div>
 
-            <div className="flex gap-3 justify-center">
+            {/* <div className="flex gap-3 justify-center">
               {otp.map((digit, index) => (
                 <input
                   key={index}
@@ -149,6 +185,31 @@ const VerifyEmail = () => {
                   className="text-[#5F5F5F] bg-[#FAF9F9] p-4 border border-[#E5E5E5] rounded-[12px] w-[10%] text-center"
                 />
               ))}
+            </div> */}
+            <div className="flex justify-center my-4">
+              <OtpInput
+                value={otp}
+                onChange={setOtp}
+                numInputs={4}
+                shouldAutoFocus
+                inputType="tel"
+                renderInput={(props) => <input {...props} />}
+                containerStyle="flex gap-3"
+                inputStyle={{
+                  width: "3.5rem",
+                  height: "3.5rem",
+                  borderRadius: "12px",
+                  border: "1px solid #E5E5E5",
+                  backgroundColor: "#FAF9F9",
+                  fontSize: "16px",
+                  textAlign: "center",
+                  color: "#5F5F5F",
+                }}
+                focusStyle={{
+                  border: "1px solid #298E9E",
+                  outline: "none",
+                }}
+              />
             </div>
 
             <div>
