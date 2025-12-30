@@ -13,8 +13,6 @@ import {
 import Cookies from "js-cookie";
 import { toast } from "react-toastify";
 
-const token = Cookies.get("auth_token");
-
 export const getAPI = (endpoint, params) => {
   return axiosInstance.get(endpoint, { params }).then((res) => res.data);
 };

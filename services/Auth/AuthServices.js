@@ -10,10 +10,10 @@ import {
 } from "../Auth/AuthEndPoints";
 import Cookies from "js-cookie";
 import { KYC } from "../Admin/adminEndPoints";
-const token = Cookies.get("auth_token");
 
 // Debug: Log the token value
 export const verifyEmailOtp = async (values) => {
+  const token = localStorage.getItem("auth_token");
   try {
     const response = await axiosInstance.post(`/${VERIFY_EMAIL_OTP}`, values, {
       headers: {
