@@ -2,15 +2,18 @@ import React, { use, useEffect, useState } from "react";
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
 import {
+  addDarkstoreMedicines,
   addNewMedicines,
   getCategories,
   getMedicineById,
+  updateDarkstoreMedicines,
   updateMedicines,
   uploadFile,
 } from "../../services/Admin/adminServices";
 import { toast } from "react-toastify";
 import { useNavigate, useParams } from "react-router-dom";
 import { ThreeDots } from "react-loader-spinner";
+import { useSelector } from "react-redux";
 
 const MedAddMedicines = () => {
   const [previewImages, setPreviewImages] = useState([]);
@@ -19,20 +22,8 @@ const MedAddMedicines = () => {
   const navigate = useNavigate();
   const [uploading, setUploading] = useState(false);
   const [loading, setLaoding] = useState(false);
-  // Handle file preview
-  //  const handleFileSelect = (e, setFieldValue,currentFiles)=> {
-  // const selected = Array.from(e.target.files);
 
-  //   // Combine old + new uploads
-  //   const combined = [...currentFiles, ...selected].slice(0, 5);
-
-  //   // Set Formik file array
-  //   setFieldValue("images", combined);
-
-  //   // Preview all files
-  //   const preview = combined.map((file) => URL.createObjectURL(file));
-  //   setPreviewImages(preview);
-  // };
+  const userType = useSelector((state) => state?.auth?.userType);
 
   useEffect(() => {
     const fetchCategories = async () => {
@@ -151,6 +142,53 @@ const MedAddMedicines = () => {
     setFieldValue("images", updatedFormikImages);
   };
 
+  const handleSubmit = async (values, { resetForm }) => {
+    const payload = {
+      name: values.medicineName,
+      category: values.category,
+      price: values.price,
+      quantity: values.quantity,
+      packingType: values.packingType,
+      expireDate: values.expiryDate,
+      benefits: values.benefits,
+      howToUse: values.howToUse,
+      isPrescriptionRequired: values.prescriptionRequired,
+      images: values.images,
+    };
+
+    try {
+      if (userType === "pharmacy") {
+        if (id) {
+          await updateMedicines({
+            ...payload,
+            medicineId: id,
+          });
+          toast.success("Medicine updated successfully!");
+        } else {
+          await addNewMedicines(payload);
+          toast.success("Medicine added successfully!");
+        }
+      } else {
+        if (id) {
+          await updateDarkstoreMedicines({
+            ...payload,
+            medicineId: id,
+          });
+          toast.success("Medicine updated successfully!");
+        } else {
+          await addDarkstoreMedicines(payload);
+          toast.success("Medicine added successfully!");
+        }
+      }
+
+      resetForm();
+      navigate("/medicines");
+    } catch (error) {
+      console.error("Error submitting medicine:", error);
+      toast.error("Something went wrong");
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex justify-center items-center py-10 w-full">
@@ -175,40 +213,7 @@ const MedAddMedicines = () => {
         initialValues={initialValues}
         enableReinitialize
         validationSchema={validationSchema}
-        onSubmit={async (values, { resetForm }) => {
-          const payload = {
-            name: values.medicineName,
-            category: values.category,
-            price: values.price,
-            quantity: values.quantity,
-            packingType: values.packingType,
-            expireDate: values.expiryDate,
-            benefits: values.benefits,
-            howToUse: values.howToUse,
-            isPrescriptionRequired: values.prescriptionRequired,
-            images: values.images,
-          };
-          try {
-            if (id) {
-              const up = {
-                ...payload,
-                medicineId: id,
-              };
-              await updateMedicines(up);
-              toast.success("Medicine updated successfully!");
-            } else {
-              await addNewMedicines(payload);
-              toast.success("Medicine added successfully!");
-              resetForm();
-            }
-
-            resetForm();
-
-            navigate("/medicines");
-          } catch (error) {
-            console.error("Error uploading files:", error);
-          }
-        }}
+        onSubmit={handleSubmit}
       >
         {({ setFieldValue, values }) => {
           return (
@@ -343,28 +348,6 @@ const MedAddMedicines = () => {
                     </div>
                   )}
 
-                  {/* Preview */}
-                  {/* {previewImages.length > 0 && (
-                <div className="flex gap-4 flex-wrap mt-4 justify-center">
-                  {previewImages.map((img, idx) => (
-     <div key={idx} className="relative">
-                    <img
-         src={img.startsWith('http') ? img : `https://api.meds15.com${img}`}
-                      alt=""
-                      className="h-24 w-24 object-cover rounded-lg border"
-                    />
-                               <button
-        type="button"
-        onClick={() => handleRemoveImage(idx, setFieldValue)}
-        className="absolute -top-2 -right-2 bg-red-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm"
-      >
-        ×
-      </button>
-                    </div>
-                  ))}
-            
-                </div>
-              )} */}
                   {values.images?.length > 0 && (
                     <div className="flex gap-4 flex-wrap mt-4">
                       {values.images.map((img, idx) => {

@@ -1,67 +1,77 @@
 import React, { useEffect, useState } from "react";
-import { getDashboard } from "../../services/Admin/adminServices";
+import {
+  getDardStoreDashboard,
+  getDashboard,
+} from "../../services/Admin/adminServices";
+import { useSelector } from "react-redux";
 
+const orders = [
+  {
+    id: 1,
+    patientName: "John Doe",
+    orderId: "#323333",
+    date: "12/Aug/2025",
+    medicines: "10",
+    prescription: "Yes",
+    price: "Rs. 300",
+    action: "/eye.svg",
+  },
+  {
+    id: 2,
+    patientName: "John Doe",
+    orderId: "#323333",
+    date: "12/Aug/2025",
+    medicines: "10",
+    prescription: "Yes",
+    price: "Rs. 300",
+    action: "/eye.svg",
+  },
+  {
+    id: 3,
+    patientName: "John Doe",
+    orderId: "#323333",
+    date: "12/Aug/2025",
+    medicines: "10",
+    prescription: "Yes",
+    price: "Rs. 300",
+    action: "/eye.svg",
+  },
+  {
+    id: 4,
+    patientName: "John Doe",
+    orderId: "#323333",
+    date: "12/Aug/2025",
+    medicines: "10",
+    prescription: "Yes",
+    price: "Rs. 300",
+    action: "/eye.svg",
+  },
+  {
+    id: 5,
+    patientName: "John Doe",
+    orderId: "#323333",
+    date: "12/Aug/2025",
+    medicines: "10",
+    prescription: "Yes",
+    price: "Rs. 300",
+    action: "/eye.svg",
+  },
+];
 const Dashboard = () => {
-  const orders = [
-    {
-      id: 1,
-      patientName: "John Doe",
-      orderId: "#323333",
-      date: "12/Aug/2025",
-      medicines: "10",
-      prescription: "Yes",
-      price: "Rs. 300",
-      action: "/eye.svg",
-    },
-    {
-      id: 2,
-      patientName: "John Doe",
-      orderId: "#323333",
-      date: "12/Aug/2025",
-      medicines: "10",
-      prescription: "Yes",
-      price: "Rs. 300",
-      action: "/eye.svg",
-    },
-    {
-      id: 3,
-      patientName: "John Doe",
-      orderId: "#323333",
-      date: "12/Aug/2025",
-      medicines: "10",
-      prescription: "Yes",
-      price: "Rs. 300",
-      action: "/eye.svg",
-    },
-    {
-      id: 4,
-      patientName: "John Doe",
-      orderId: "#323333",
-      date: "12/Aug/2025",
-      medicines: "10",
-      prescription: "Yes",
-      price: "Rs. 300",
-      action: "/eye.svg",
-    },
-    {
-      id: 5,
-      patientName: "John Doe",
-      orderId: "#323333",
-      date: "12/Aug/2025",
-      medicines: "10",
-      prescription: "Yes",
-      price: "Rs. 300",
-      action: "/eye.svg",
-    },
-  ];
   const [da, setDa] = useState({
     order: "",
     medicines: "",
   });
 
+  const userType = useSelector((state) => state?.auth?.userType);
+
   const datas = async () => {
     try {
-      const res = await getDashboard();
+      // const res = await getDashboard();
+      const res =
+        userType === "pharmacy"
+          ? await getDashboard()
+          : await getDardStoreDashboard();
       setDa({
         order: res?.data?.orders,
         medicines: res?.data?.medicines,
@@ -73,6 +83,7 @@ const Dashboard = () => {
   useEffect(() => {
     datas();
   }, []);
+
   return (
     <>
       <div className="bg-[#FAF9F9] px-5 py-5 flex flex-col gap-5">

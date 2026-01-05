@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { getMedicines } from "../../services/Admin/adminServices"; // ✅ import service
+import {
+  getDarkstoreMedicines,
+  getMedicines,
+} from "../../services/Admin/adminServices"; // ✅ import service
 import Pagination from "./Pagiantion";
 import { ThreeDots } from "react-loader-spinner";
 import { useDispatch, useSelector } from "react-redux";
@@ -16,12 +19,17 @@ const Medicines = () => {
   const [totalItems, setTotalItems] = useState(0);
   const query = useSelector((state) => state.search.query);
   const dispatch = useDispatch();
+  const userType = useSelector((state) => state?.auth?.userType);
 
   useEffect(() => {
     const fetchMedicines = async () => {
       try {
         setLoading(true);
-        const data = await getMedicines(currentPage, query); // page 0, limit 10
+        const data =
+          userType === "pharmacy"
+            ? await getMedicines(currentPage, query)
+            : await getDarkstoreMedicines(currentPage, query);
+        console.log({ data });
         setTotalItems(data?.data?.count || 0);
         const formattedMedicines = data.data.medicines.map((med, index) => ({
           id: index + 1,
@@ -101,7 +109,7 @@ const Medicines = () => {
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan="6">
+                  <td colSpan={6}>
                     <div className="flex justify-center items-center py-10 w-full">
                       <ThreeDots
                         height="60"
@@ -114,7 +122,7 @@ const Medicines = () => {
                     </div>
                   </td>
                 </tr>
-              ) : (
+              ) : filteredOrders.length > 0 ? (
                 filteredOrders.map((order, index) => (
                   <tr
                     key={order.id}
@@ -150,6 +158,15 @@ const Medicines = () => {
                     </td>
                   </tr>
                 ))
+              ) : (
+                <tr>
+                  <td
+                    colSpan={6}
+                    className="py-10 text-center text-[16px] text-[#298E9E]"
+                  >
+                    No Data Found
+                  </td>
+                </tr>
               )}
             </tbody>
           </table>

@@ -9,9 +9,12 @@ import {
   ORDERS,
   COUPONS,
   DASHBOARD,
+  DARK_STORE_DASHBOARD,
+  DARKSTORE_MEDICINES,
 } from "../../services/Admin/adminEndPoints";
 import Cookies from "js-cookie";
 import { toast } from "react-toastify";
+import { useSelector } from "react-redux";
 
 export const getAPI = (endpoint, params) => {
   return axiosInstance.get(endpoint, { params }).then((res) => res.data);
@@ -62,6 +65,17 @@ export const getMedicines = async (page, search) => {
     throw error;
   }
 };
+export const getDarkstoreMedicines = async (page, search) => {
+  try {
+    const response = await axiosInstance.get(
+      `${DARKSTORE_MEDICINES}?page=${page}&limit=${10}&search=${search}`
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching medicines:", error);
+    throw error;
+  }
+};
 
 export const getCategories = async () => {
   try {
@@ -75,7 +89,7 @@ export const getCategories = async () => {
 // ✅ Add new medicine
 export const addMedicine = async (data) => {
   try {
-    const token = localStorage.getItem("medsPharmacyToken");
+    const token = useSelector((state) => state?.auth?.token);
     const headers = {
       Authorization: token ? `Bearer ${token}` : "",
       "Content-Type": "multipart/form-data",
@@ -114,9 +128,28 @@ export const addNewMedicines = async (data) => {
   }
 };
 
+export const addDarkstoreMedicines = async (data) => {
+  try {
+    const response = await axiosInstance.post(`${DARKSTORE_MEDICINES}`, data);
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching medicine details:", error.response || error);
+    throw error;
+  }
+};
+
 export const updateMedicines = async (data) => {
   try {
     const response = await axiosInstance.put(`${MEDICINES}`, data);
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching medicine details:", error.response || error);
+    throw error;
+  }
+};
+export const updateDarkstoreMedicines = async (data) => {
+  try {
+    const response = await axiosInstance.put(`${DARKSTORE_MEDICINES}`, data);
     return response.data;
   } catch (error) {
     console.error("Error fetching medicine details:", error.response || error);
@@ -285,6 +318,15 @@ export const updateCouponid = async (data) => {
 export const getDashboard = async () => {
   try {
     const response = await axiosInstance.get(`${DASHBOARD}`);
+    return response.data;
+  } catch (error) {
+    console.error("Error dashboard details:", error.response || error);
+    throw error;
+  }
+};
+export const getDardStoreDashboard = async () => {
+  try {
+    const response = await axiosInstance.get(`${DARK_STORE_DASHBOARD}`);
     return response.data;
   } catch (error) {
     console.error("Error dashboard details:", error.response || error);

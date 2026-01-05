@@ -41,14 +41,14 @@ import RegSuccess from "./Pages/RegSuccess.jsx";
 import Login from "./Pages/Login.jsx";
 import BankDetailsForSettlement from "./Pages/BankDetailsForSettlement.jsx";
 import { store, persistor } from "./store/store.js";
-import { Provider } from "react-redux";
+import { Provider, useSelector } from "react-redux";
 import { PersistGate } from "redux-persist/integration/react";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
 // ✅ PrivateRoute wrapper
 const PrivateRoute = ({ children }) => {
-  const token = localStorage.getItem("medsPharmacyToken");
+  const token = useSelector((state) => state?.auth?.token);
   return token ? children : <Navigate to="/login" replace />;
 };
 

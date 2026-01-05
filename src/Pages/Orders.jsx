@@ -164,7 +164,14 @@ const Orders = () => {
                       </tr>
                     ))
                   ) : (
-                    <div className="p-5 text-[#298E9E]">No Data Found</div>
+                    <tr>
+                      <td
+                        colSpan={7}
+                        className="py-10 text-center text-[16px] text-[#298E9E]"
+                      >
+                        No Data Found
+                      </td>
+                    </tr>
                   )}
                 </tbody>
               )}

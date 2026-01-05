@@ -1,7 +1,11 @@
-import { useState } from "react";
+import { use, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { logoutPharmacy } from "../../services/Auth/AuthServices";
+import {
+  logoutDarkstore,
+  logoutPharmacy,
+} from "../../services/Auth/AuthServices";
 import { toast } from "react-toastify";
+import { useSelector } from "react-redux";
 
 const menuItems = [
   { name: "Dashboard", icon: "/dashboard.svg", key: "dashboard", path: "/" },
@@ -30,6 +34,7 @@ const menuItems = [
 export default function SideBar({ collapsed, mobileOpen, onClose }) {
   const [active, setActive] = useState("dashboard");
   const navigate = useNavigate();
+  const userType = useSelector((state) => state?.auth?.userType);
 
   return (
     <>
@@ -43,7 +48,9 @@ export default function SideBar({ collapsed, mobileOpen, onClose }) {
 
       {/* 🔹 Sidebar */}
       <div
-        className={`fixed md:static top-0 left-0 h-screen bg-[#FFFFFF] shadow-md flex flex-col justify-between transition-all duration-300 z-30
+        className={`fixed md:static top-0 left-0 h-screen ${
+          userType === "pharmacy" ? "bg-[#FAF9F9]" : "bg-green-100"
+        } shadow-md flex flex-col justify-between transition-all duration-300 z-30
         ${collapsed ? "w-[60px]" : "w-[250px]"}
         ${mobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"}`}
       >
@@ -96,7 +103,9 @@ export default function SideBar({ collapsed, mobileOpen, onClose }) {
               <button
                 onClick={async () => {
                   try {
-                    await logoutPharmacy(); // call logout API
+                    userType === "pharmacy"
+                      ? await logoutPharmacy()
+                      : await logoutDarkstore();
                     toast.success("Logged out successfully");
                     navigate("/login"); // redirect to login
                   } catch (err) {

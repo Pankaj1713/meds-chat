@@ -10,15 +10,16 @@ export default function Header({ onMenuClick }) {
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const menuRef = useRef(null);
 
-const dispatch = useDispatch();
+  const dispatch = useDispatch();
+  const userType = useSelector((state) => state?.auth?.userType);
   // Close menu when clicking outside
 
   const debouncedSearch = useCallback(
-  debounce((value) => {
-    dispatch(setSearchQuery(value));
-  }, 400), // delay = 400ms
-  []
-);
+    debounce((value) => {
+      dispatch(setSearchQuery(value));
+    }, 400), // delay = 400ms
+    []
+  );
 
   // Close menu when clicking outside
   useEffect(() => {
@@ -30,13 +31,16 @@ const dispatch = useDispatch();
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
- const title = useSelector((state) => state?.auth?.user);
-
+  const title = useSelector((state) => state?.auth?.user);
 
   return (
     <>
       {/* ===== HEADER BAR ===== */}
-      <header className="w-full flex items-center justify-between px-5 py-4 bg-[#FFFFFF] shadow-md z-10 relative">
+      <header
+        className={`w-full flex items-center justify-between px-5 py-4 ${
+          userType === "pharmacy" ? "bg-[#FAF9F9]" : "bg-green-100"
+        } shadow-md z-10 relative `}
+      >
         {/* Left: Menu + Search */}
         <div className="flex items-center gap-6">
           <button
@@ -48,12 +52,12 @@ const dispatch = useDispatch();
 
           {/* 👇 Search bar hidden on small screens */}
           <div className="relative w-full hidden md:block">
-           <input
-  type="text"
-  placeholder="Search here..."
-  className="w-full py-2 pr-10 pl-4 text-[14px] text-[#5F5F5F] font-normal border border-[#E5E5E5] rounded-[50px] bg-[#FAF9F9] focus:outline-none"
-    onChange={(e) => debouncedSearch(e.target.value)}
-/>
+            <input
+              type="text"
+              placeholder="Search here..."
+              className="w-full py-2 pr-10 pl-4 text-[14px] text-[#5F5F5F] font-normal border border-[#E5E5E5] rounded-[50px] bg-[#FAF9F9] focus:outline-none"
+              onChange={(e) => debouncedSearch(e.target.value)}
+            />
             <i className="fa-solid fa-magnifying-glass absolute right-4 top-1/2 -translate-y-1/2 text-[#5F5F5F]"></i>
           </div>
         </div>
@@ -81,19 +85,22 @@ const dispatch = useDispatch();
             onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
             ref={menuRef}
           >
-            <span className="text-[16px] font-regular">{title ? title :"Pharmacy"}</span>
+            <span className="text-[16px] font-regular">
+              {title ? title : "Pharmacy"}
+            </span>
             <img src="/profile.svg" alt="Profile" />
 
             {/* Dropdown Menu */}
             {isProfileMenuOpen && (
-              <div  ref={menuRef}
-    className="absolute right-0 md:right-[20px] top-[58px] bg-white rounded-[8px] shadow-lg z-50"
-    style={{
-      width: "250px",
-      minWidth: "250px",
-      padding: "16px",
-    }}
->
+              <div
+                ref={menuRef}
+                className="absolute right-0 md:right-[20px] top-[58px] bg-white rounded-[8px] shadow-lg z-50"
+                style={{
+                  width: "250px",
+                  minWidth: "250px",
+                  padding: "16px",
+                }}
+              >
                 <ul className="flex flex-col text-[16px] font-regular text-[#1E1E1E]">
                   {[
                     { label: "Edit Profile", link: "/edit-profile" },

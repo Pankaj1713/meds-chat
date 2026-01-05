@@ -7,6 +7,7 @@ import {
   VERIFY_EMAIL_OTP,
   RESEND_EMAIL_OTP,
   RESEND_PHONE_OTP,
+  LOGIN_DARK_STORE,
 } from "../Auth/AuthEndPoints";
 import Cookies from "js-cookie";
 import { KYC } from "../Admin/adminEndPoints";
@@ -57,12 +58,19 @@ export const loginPharmacy = async (values) => {
       deviceType: "web", // API expects this
     });
 
-    // ✅ Save token after login
-    if (response.data?.data?.token) {
-      localStorage.setItem("medsPharmacyToken", response.data.data.token);
-    } else {
-      console.warn("⚠️ No token found in login response:", response.data);
-    }
+    return response.data;
+  } catch (error) {
+    console.error("❌ Login API Error:", error);
+    throw new Error(error.response?.data?.message || "Something went wrong");
+  }
+};
+
+export const loginDarkStore = async (values) => {
+  try {
+    const response = await axiosInstance.post(`/${LOGIN_DARK_STORE}`, {
+      ...values,
+      deviceType: "web", // API expects this
+    });
 
     return response.data;
   } catch (error) {
@@ -73,8 +81,19 @@ export const loginPharmacy = async (values) => {
 
 export const logoutPharmacy = async () => {
   try {
-    const response = await axiosInstance.post(`pharmacy/auth/logout`);
-    localStorage.removeItem("medsPharmacyToken"); // remove token on logout
+    const response = await axiosInstance.post("pharmacy/auth/logout");
+    localStorage.removeItem("medsPharmacyToken");
+    return response.data;
+  } catch (error) {
+    console.error("❌ Logout API Error:", error);
+    throw new Error(error.response?.data?.message || "Failed to logout");
+  }
+};
+
+export const logoutDarkstore = async () => {
+  try {
+    const response = await axiosInstance.post("darkstore/auth/logout");
+    localStorage.removeItem("medsPharmacyToken");
     return response.data;
   } catch (error) {
     console.error("❌ Logout API Error:", error);
