@@ -1,5 +1,5 @@
 import { use, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import {
   logoutDarkstore,
   logoutPharmacy,
@@ -32,8 +32,10 @@ const menuItems = [
 ];
 
 export default function SideBar({ collapsed, mobileOpen, onClose }) {
-  const [active, setActive] = useState("dashboard");
+  // const [active, setActive] = useState("dashboard");
   const navigate = useNavigate();
+  const location = useLocation();
+
   const userType = useSelector((state) => state?.auth?.userType);
 
   return (
@@ -67,30 +69,33 @@ export default function SideBar({ collapsed, mobileOpen, onClose }) {
             )}
           </div>
 
-          {/* Menu Items */}
           <nav className="mt-4">
-            {menuItems.map((item) => (
-              <button
-                key={item.key}
-                onClick={() => {
-                  setActive(item.key);
-                  navigate(item.path);
-                  onClose && onClose(); // close on mobile after click
-                }}
-                className={`w-full flex items-center gap-3 px-3 py-5 text-[14px] font-semibold cursor-pointer${
-                  active === item.key
-                    ? "bg-blue-100 text-[#298E9E]"
-                    : "text-[#5F5F5F] hover:bg-[#298E9E1A]"
-                }`}
-              >
-                <img src={item.icon} alt={item.name} className="" />
-                {!collapsed && (
-                  <span className="whitespace-normal break-words leading-tight text-left">
-                    {item.name}
-                  </span>
-                )}
-              </button>
-            ))}
+            {menuItems.map((item) => {
+              const isActive = location.pathname === item.path;
+
+              return (
+                <button
+                  key={item.key}
+                  onClick={() => {
+                    navigate(item.path);
+                    onClose && onClose();
+                  }}
+                  className={`w-full flex items-center gap-3 px-3 py-5 text-[14px] font-semibold cursor-pointer
+          ${
+            isActive
+              ? "bg-blue-100 text-[#298E9E]"
+              : "text-[#5F5F5F] hover:bg-[#298E9E1A]"
+          }`}
+                >
+                  <img src={item.icon} alt={item.name} />
+                  {!collapsed && (
+                    <span className="whitespace-normal break-words leading-tight text-left">
+                      {item.name}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </nav>
         </div>
 

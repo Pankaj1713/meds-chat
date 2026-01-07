@@ -11,6 +11,8 @@ import {
   DASHBOARD,
   DARK_STORE_DASHBOARD,
   DARKSTORE_MEDICINES,
+  DARKSTORE_ORDERS,
+  DARKSTORE_COUPONS,
 } from "../../services/Admin/adminEndPoints";
 import Cookies from "js-cookie";
 import { toast } from "react-toastify";
@@ -49,6 +51,29 @@ export const updatePharmacyProfile = async (data) => {
     return response.data;
   } catch (error) {
     console.error("❌ Error updating profile:", error.response || error);
+    throw error;
+  }
+};
+
+export const changeDarkstoreCouponStatus = async (data) => {
+  try {
+    const response = await axiosInstance.put(
+      `${DARKSTORE_COUPONS}/toggle-status`,
+      data
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error updating bank details:", error.response || error);
+    throw error;
+  }
+};
+
+export const changeCouponStatus = async (data) => {
+  try {
+    const response = await axiosInstance.put(`${COUPONS}/toggle-status`, data);
+    return response.data;
+  } catch (error) {
+    console.error("Error updating bank details:", error.response || error);
     throw error;
   }
 };
@@ -117,6 +142,17 @@ export const getMedicineById = async (medicineId) => {
     throw error;
   }
 };
+export const getDarkstoreMedicineById = async (medicineId) => {
+  try {
+    const response = await axiosInstance.get(
+      `${DARKSTORE_MEDICINES}/details?medicineId=${medicineId}`
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching medicine details:", error.response || error);
+    throw error;
+  }
+};
 
 export const addNewMedicines = async (data) => {
   try {
@@ -159,6 +195,16 @@ export const updateDarkstoreMedicines = async (data) => {
 export const deleteMedicines = async (data) => {
   try {
     const response = await axiosInstance.delete(`${MEDICINES}`, data);
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching medicine details:", error.response || error);
+    throw error;
+  }
+};
+
+export const deleteDarkstoreMedicines = async (data) => {
+  try {
+    const response = await axiosInstance.delete(`${DARKSTORE_MEDICINES}`, data);
     return response.data;
   } catch (error) {
     console.error("Error fetching medicine details:", error.response || error);
@@ -234,6 +280,17 @@ export const getOrders = async (page, search) => {
     throw error;
   }
 };
+export const getDarkstoreOrders = async (page, search) => {
+  try {
+    const response = await axiosInstance.get(
+      `${DARKSTORE_ORDERS}?page=${page}&limit=${10}&search=${search}`
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error updating bank details:", error.response || error);
+    throw error;
+  }
+};
 
 export const getOrderByid = async (id) => {
   try {
@@ -247,9 +304,34 @@ export const getOrderByid = async (id) => {
   }
 };
 
+export const getDarkstoreOrderByid = async (id) => {
+  try {
+    const response = await axiosInstance.get(
+      `${DARKSTORE_ORDERS}/details?ordersId=${id}`
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error updating bank details:", error.response || error);
+    throw error;
+  }
+};
+
 export const cancelOrder = async (data) => {
   try {
     const response = await axiosInstance.put(`${ORDERS}/cancel`, data);
+    return response.data;
+  } catch (error) {
+    console.error("Error updating bank details:", error.response || error);
+    throw error;
+  }
+};
+
+export const cancelDarkstoreOrder = async (data) => {
+  try {
+    const response = await axiosInstance.put(
+      `${DARKSTORE_ORDERS}/cancel`,
+      data
+    );
     return response.data;
   } catch (error) {
     console.error("Error updating bank details:", error.response || error);
@@ -269,10 +351,31 @@ export const getCoupon = async (currentPage, search) => {
     throw error;
   }
 };
+export const getDarkstoreCoupon = async (currentPage, search) => {
+  try {
+    const response = await axiosInstance.get(
+      `${DARKSTORE_COUPONS}?page=${currentPage}&limit=${10}&search=${search}`
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching coupons:", error);
+    throw error;
+  }
+};
 
 export const addCoupon = async (data) => {
   try {
     const response = await axiosInstance.post(`${COUPONS}`, data);
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching coupons:", error);
+    throw error;
+  }
+};
+
+export const addDarkstoreCoupon = async (data) => {
+  try {
+    const response = await axiosInstance.post(`${DARKSTORE_COUPONS}`, data);
     return response.data;
   } catch (error) {
     console.error("Error fetching coupons:", error);
@@ -291,6 +394,19 @@ export const deleteCoupon = async (couponId) => {
     throw error;
   }
 };
+
+export const deleteDarkstoreCoupon = async (couponId) => {
+  try {
+    const response = await axiosInstance.delete(
+      `${DARKSTORE_COUPONS}?couponId=${couponId}`
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error deleting coupon:", error);
+    throw error;
+  }
+};
+
 //get by id
 
 export const getCouponid = async (id) => {
@@ -305,9 +421,31 @@ export const getCouponid = async (id) => {
   }
 };
 
+export const getDarkstoreCouponid = async (id) => {
+  try {
+    const response = await axiosInstance.get(
+      `${DARKSTORE_COUPONS}/details?couponId=${id}`
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error updating bank details:", error.response || error);
+    throw error;
+  }
+};
+
 export const updateCouponid = async (data) => {
   try {
     const response = await axiosInstance.put(`${COUPONS}`, data);
+    return response.data;
+  } catch (error) {
+    console.error("Error updating bank details:", error.response || error);
+    throw error;
+  }
+};
+
+export const updateDarkstoreCouponid = async (data) => {
+  try {
+    const response = await axiosInstance.put(`${DARKSTORE_COUPONS}`, data);
     return response.data;
   } catch (error) {
     console.error("Error updating bank details:", error.response || error);

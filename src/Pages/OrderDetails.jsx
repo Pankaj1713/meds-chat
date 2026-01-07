@@ -3,11 +3,14 @@ import React, { useEffect, useState } from "react";
 import AddMedicineModal from "../components/AddMedicineModal";
 import { useNavigate, useParams } from "react-router-dom";
 import {
+  cancelDarkstoreOrder,
   cancelOrder,
+  getDarkstoreOrderByid,
   getOrderByid,
   putAPI,
 } from "../../services/Admin/adminServices";
 import { toast } from "react-toastify";
+import { useSelector } from "react-redux";
 
 const OrderDetails = () => {
   const { id } = useParams();
@@ -18,6 +21,7 @@ const OrderDetails = () => {
   const [orderDetails, setOrderDetails] = useState(null);
   const [showDeclineModal, setShowDeclineModal] = useState(false);
   const [declineReason, setDeclineReason] = useState("");
+  const userType = useSelector((state) => state?.auth?.userType);
 
   const navigate = useNavigate();
   const handleOpenModal = () => setShowModal(true);
@@ -25,7 +29,11 @@ const OrderDetails = () => {
 
   const fetchDetails = async () => {
     try {
-      const res = await getOrderByid(id);
+      // const res = await getOrderByid(id);
+      const res =
+        userType === "pharmacy"
+          ? await getOrderByid(id)
+          : await getDarkstoreOrderByid(id);
       setOrderDetails(res?.data);
     } catch (err) {
       console.error("Error fetching order details:", err);
@@ -37,22 +45,16 @@ const OrderDetails = () => {
   }, []);
 
   const handleRaiseQuery = () => setQueryRaised(true);
-  // const handleAccept = async () => {
-  //   try {
-  //     await putAPI(`pharmacy/orders/accept?orderId=${id}`);
-  //     setAccepted(true);
-  //     toast.success("Order accepted successfully");
-  //     fetchDetails();
-  //   } catch (error) {
-  //     toast.error(error?.response?.data?.message || "Failed to accept order");
-  //     console.error("Error accepting order:", error);
-  //   }
-  // };
   const handleAccept = async (items = []) => {
     try {
       const payload =
         Array.isArray(items) && items.length > 0 ? { items } : undefined;
-      await putAPI(`pharmacy/orders/accept?orderId=${id}`, payload);
+      userType === "pharmacy"
+        ? await putAPI(`pharmacy/orders/accept?orderId=${id}`, payload)
+        : await putAPI(`darkstore/orders/accept?orderId=${id}`, payload);
+      // const payload =
+      //   Array.isArray(items) && items.length > 0 ? { items } : undefined;
+      // await putAPI(`pharmacy/orders/accept?orderId=${id}`, payload);
 
       setAccepted(true);
       toast.success("Order accepted successfully");
@@ -65,7 +67,9 @@ const OrderDetails = () => {
 
   const handleSubmit = async () => {
     try {
-      await cancelOrder({ ordersId: id, reason: declineReason });
+      userType === "pharmacy"
+        ? await cancelOrder({ ordersId: id, reason: declineReason })
+        : await cancelDarkstoreOrder({ ordersId: id, reason: declineReason });
       toast.success("Order declined successfully");
       setShowDeclineModal(false);
       navigate("/orders");

@@ -1,6 +1,11 @@
 import { useState, useRef, useEffect } from "react";
 
-export const EllipsisMenu = ({ onEdit, onDelete }) => {
+export const EllipsisMenu = ({
+  onEdit,
+  onDelete,
+  coupon,
+  handleStatusVerify,
+}) => {
   const [open, setOpen] = useState(false);
   const menuRef = useRef();
 
@@ -19,13 +24,13 @@ export const EllipsisMenu = ({ onEdit, onDelete }) => {
     <div
       className="relative"
       ref={menuRef}
-            // open on hover
+      // open on hover
       // onMouseLeave={() => setOpen(false)}       // close when hover out
     >
       {/* Ellipsis Button */}
       <div
         className="flex items-center justify-center bg-[#298E9E] rounded-full w-[34px] h-[34px] cursor-pointer"
-        onClick={() => setOpen((prev) => !prev)}   // also toggle on click
+        onClick={() => setOpen((prev) => !prev)} // also toggle on click
       >
         <i className="fa-solid fa-ellipsis-vertical text-[#FFFFFF]"></i>
       </div>
@@ -51,6 +56,25 @@ export const EllipsisMenu = ({ onEdit, onDelete }) => {
           >
             Delete
           </button>
+          {coupon?.isActive ? (
+            <button
+              className="w-full text-left px-4 py-2 hover:bg-gray-100 text-[14px] text-red-600"
+              onClick={() => {
+                handleStatusVerify(coupon._id, false);
+              }}
+            >
+              InActive
+            </button>
+          ) : (
+            <button
+              className="w-full text-left px-4 py-2 hover:bg-gray-100 text-[14px] text-red-600"
+              onClick={() => {
+                handleStatusVerify(coupon._id, true);
+              }}
+            >
+              Acitve
+            </button>
+          )}
         </div>
       )}
     </div>

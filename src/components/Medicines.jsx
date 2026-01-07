@@ -6,8 +6,7 @@ import {
 } from "../../services/Admin/adminServices"; // ✅ import service
 import Pagination from "./Pagiantion";
 import { ThreeDots } from "react-loader-spinner";
-import { useDispatch, useSelector } from "react-redux";
-import { setSearchQuery } from "../store/searchSlice";
+import { useSelector } from "react-redux";
 
 const Medicines = () => {
   const navigate = useNavigate();
@@ -17,8 +16,8 @@ const Medicines = () => {
   const [currentPage, setCurrentPage] = useState(0);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [totalItems, setTotalItems] = useState(0);
-  const query = useSelector((state) => state.search.query);
-  const dispatch = useDispatch();
+  const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const userType = useSelector((state) => state?.auth?.userType);
 
   useEffect(() => {
@@ -27,9 +26,8 @@ const Medicines = () => {
         setLoading(true);
         const data =
           userType === "pharmacy"
-            ? await getMedicines(currentPage, query)
-            : await getDarkstoreMedicines(currentPage, query);
-        console.log({ data });
+            ? await getMedicines(currentPage, debouncedSearch)
+            : await getDarkstoreMedicines(currentPage, debouncedSearch);
         setTotalItems(data?.data?.count || 0);
         const formattedMedicines = data.data.medicines.map((med, index) => ({
           id: index + 1,
@@ -50,11 +48,18 @@ const Medicines = () => {
     };
 
     fetchMedicines();
-  }, [currentPage, query]);
+  }, [currentPage, debouncedSearch]);
 
   useEffect(() => {
-    dispatch(setSearchQuery(""));
-  }, []);
+    const handler = setTimeout(() => {
+      setDebouncedSearch(search);
+      setCurrentPage(0);
+    }, 500);
+
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [search]);
 
   const filteredOrders = medicines; // ✅ replace static orders with API data
   const totalPages = Math.ceil(totalItems / itemsPerPage);
@@ -65,7 +70,20 @@ const Medicines = () => {
         <div className="text-[24px] sm:text-[32px] text-[#298E9E] font-semibold">
           Medicines
         </div>
+
         <div className="flex gap-2 flex-wrap">
+          <div className="flex gap-2 flex-wrap">
+            <input
+              type="text"
+              placeholder="Search orders..."
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setCurrentPage(0);
+              }}
+              className="px-4 py-2 border rounded-[100px] text-sm outline-none"
+            />
+          </div>
           <button className="flex gap-2 text-[14px] text-[#298E9E] font-medium border border-[#298E9E] rounded-[100px] px-5 py-3">
             <div>+</div>
             <div>Bulk Upload</div>
@@ -86,7 +104,7 @@ const Medicines = () => {
             <thead>
               <tr>
                 <th className="text-[16px] font-semibold px-4 py-3 text-left border-b border-[#E5E5E5]">
-                  #
+                  S.NO
                 </th>
                 <th className="text-[16px] font-semibold px-4 py-3 text-left border-b border-[#E5E5E5]">
                   Category
@@ -136,7 +154,7 @@ const Medicines = () => {
                       {index + 1 + currentPage * itemsPerPage}
                     </td>
                     <td className="px-4 py-3 text-[16px] text-[#5F5F5F]">
-                      {order.category.name}
+                      {order.category.name || "N/A"}
                     </td>
                     <td className="px-4 py-3 text-[16px] text-[#5F5F5F]">
                       {order.medicineName}

@@ -1,11 +1,13 @@
 // src/Pages/Orders.jsx
 import React, { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { getOrders } from "../../services/Admin/adminServices";
+import {
+  getDarkstoreOrders,
+  getOrders,
+} from "../../services/Admin/adminServices";
 import Pagination from "../components/Pagiantion";
 import { ThreeDots } from "react-loader-spinner";
-import { useDispatch, useSelector } from "react-redux";
-import { setSearchQuery } from "../store/searchSlice";
+import { useSelector } from "react-redux";
 const Orders = () => {
   const [activeTab, setActiveTab] = useState("Pending");
   const navigate = useNavigate();
@@ -15,12 +17,16 @@ const Orders = () => {
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [totalItems, setTotalItems] = useState(0);
   const [loading, setLoading] = useState(false);
-  const query = useSelector((state) => state.search.query);
-  const dispatch = useDispatch();
+  const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const userType = useSelector((state) => state?.auth?.userType);
   const fetchOrders = async () => {
     try {
       setLoading(true);
-      const res = await getOrders(currentPage, query);
+      const res =
+        userType === "pharmacy"
+          ? await getOrders(currentPage, debouncedSearch)
+          : await getDarkstoreOrders(currentPage, debouncedSearch);
       setOrders(res?.data?.orders);
       setTotalItems(res?.data?.count || 0);
     } catch (error) {
@@ -31,16 +37,38 @@ const Orders = () => {
   };
   useEffect(() => {
     fetchOrders();
-  }, [currentPage, query]);
+  }, [currentPage, debouncedSearch]);
+
   useEffect(() => {
-    dispatch(setSearchQuery(""));
-  }, []);
+    const handler = setTimeout(() => {
+      setDebouncedSearch(search);
+      setCurrentPage(0);
+    }, 500);
+
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [search]);
 
   const totalPages = Math.ceil(totalItems / itemsPerPage);
 
   return (
     <div className="bg-[#FAF9F9] px-6 py-8 flex flex-col gap-5 h-screen">
-      <div className="text-[32px] text-[#298E9E] font-semibold">Orders</div>
+      <div className="flex items-center justify-between">
+        <div className="text-[32px] text-[#298E9E] font-semibold">Orders</div>
+        <div className="flex gap-2 flex-wrap">
+          <input
+            type="text"
+            placeholder="Search orders..."
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setCurrentPage(0);
+            }}
+            className="px-4 py-2 border rounded-[100px] text-sm outline-none"
+          />
+        </div>
+      </div>
 
       <div>
         <div className="flex flex-col w-full bg-[#FFFFFF] rounded-[16px] shadow-lg">
@@ -86,7 +114,7 @@ const Orders = () => {
               <thead className="bg-[#F8F8F8]">
                 <tr>
                   <th className="text-[16px] font-semibold px-4 py-3 text-left border-b border-[#E5E5E5]">
-                    #
+                    S.NO
                   </th>
                   <th className="text-[16px] font-semibold px-4 py-3 text-left border-b border-[#E5E5E5]">
                     Patient Name

@@ -4,64 +4,48 @@ import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
 import {
   addCoupon,
+  addDarkstoreCoupon,
   getCouponid,
+  getDarkstoreCouponid,
   updateCouponid,
+  updateDarkstoreCouponid,
 } from "../../services/Admin/adminServices";
 import { toast } from "react-toastify";
 import { useNavigate, useParams } from "react-router-dom";
 import { ThreeDots } from "react-loader-spinner";
+import { useSelector } from "react-redux";
+
+const couponSchema = Yup.object({
+  title: Yup.string().required("Title is required"),
+  couponCode: Yup.string().required("Coupon code is required"),
+  validFrom: Yup.date().required("Start date is required"),
+  validTo: Yup.date()
+    .required("End date is required")
+    .min(Yup.ref("validFrom"), "End date must be after start date"),
+  discountPercent: Yup.number()
+    .typeError("Discount must be a number")
+    .required("Discount is required")
+    .min(1, "Min 1%")
+    .max(100, "Max 100%"),
+  minOrderValue: Yup.number()
+    .typeError("Minimum order value must be a number")
+    .required("Minimum order value is required"),
+});
 
 const AddCoupon = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
-  // const [prescription, setPrescription] = useState(null);
-  // const [images, setImages] = useState([]);
-  // handle image upload
-  // const handleImageChange = (e) => {
-  //   const files = Array.from(e.target.files);
-  //   if (files.length + images.length > 5) {
-  //     alert("You can upload a maximum of 5 images.");
-  //     return;
-  //   }
-  //   const navigate=useNavigate()
-
-  //   const newImages = files.map((file) => ({
-  //     file,
-  //     preview: URL.createObjectURL(file),
-  //   }));
-
-  //   setImages((prev) => [...prev, ...newImages]);
-  // };
-
-  // // remove image
-  // const handleRemove = (index) => {
-  //   setImages((prev) => prev.filter((_, i) => i !== index));
-  // };
+  const userType = useSelector((state) => state?.auth?.userType);
 
   const [initialValues, setInitialValues] = useState({
     couponCode: "",
+    couponType: "public",
     validFrom: "",
-    validTo: false,
+    validTo: "",
     discountPercent: "",
     minOrderValue: "",
     title: "",
-  });
-  const couponSchema = Yup.object({
-    title: Yup.string().required("Title is required"),
-    couponCode: Yup.string().required("Coupon code is required"),
-    validFrom: Yup.date().required("Start date is required"),
-    validTo: Yup.date()
-      .required("End date is required")
-      .min(Yup.ref("validFrom"), "End date must be after start date"),
-    discountPercent: Yup.number()
-      .typeError("Discount must be a number")
-      .required("Discount is required")
-      .min(1, "Min 1%")
-      .max(100, "Max 100%"),
-    minOrderValue: Yup.number()
-      .typeError("Minimum order value must be a number")
-      .required("Minimum order value is required"),
   });
 
   useEffect(() => {
@@ -70,13 +54,16 @@ const AddCoupon = () => {
     const fetchData = async () => {
       try {
         setLoading(true);
-        const res = await getCouponid(id);
+        const res =
+          userType === "pharmacy"
+            ? await getCouponid(id)
+            : await getDarkstoreCouponid(id);
         const med = res?.data;
 
-        // setPreviewImages(med.images); // show existing preview
         setInitialValues({
           title: med?.title,
           couponId: med?._id,
+          couponType: med?.couponType,
           couponCode: med?.couponCode,
           validFrom: med?.validFrom ? med.validFrom.split("T")[0] : "",
           validTo: med?.validTo ? med.validTo.split("T")[0] : "",
@@ -96,14 +83,20 @@ const AddCoupon = () => {
   const handleSubmit = async (values, { resetForm }) => {
     try {
       if (id) {
-        const res = await updateCouponid(values);
+        const res =
+          userType === "pharmacy"
+            ? await updateCouponid(values)
+            : await updateDarkstoreCouponid(values);
         if (res?.statusCode === 200) {
           toast.success("Coupon updated successfully");
           navigate("/coupons");
           resetForm();
         }
       } else {
-        const res = await addCoupon(values);
+        const res =
+          userType === "pharmacy"
+            ? await addCoupon(values)
+            : await addDarkstoreCoupon(values);
 
         if (res?.statusCode === 200) {
           toast.success("Coupon added successfully");
@@ -114,9 +107,7 @@ const AddCoupon = () => {
       }
     } catch (error) {
       console.error("Error adding coupon:", error);
-      toast.error(
-        error.response?.data?.data[0]?.message || "Failed to add coupon"
-      );
+      toast.error(error.response?.data?.message || "Failed to add coupon");
     }
   };
 
@@ -183,6 +174,38 @@ const AddCoupon = () => {
                       />
                       <ErrorMessage
                         name="couponCode"
+                        component="p"
+                        className="text-red-500 text-sm"
+                      />
+                    </div>
+
+                    <div className="flex flex-col gap-3">
+                      <label className="text-[14px] font-semibold">
+                        Coupon Type
+                      </label>
+
+                      <div className="flex items-center gap-6">
+                        <label className="flex items-center gap-2">
+                          <Field
+                            type="radio"
+                            name="couponType"
+                            value="public"
+                          />
+                          <span className="text-[15px]">Public</span>
+                        </label>
+
+                        <label className="flex items-center gap-2">
+                          <Field
+                            type="radio"
+                            name="couponType"
+                            value="private"
+                          />
+                          <span className="text-[15px]">Private</span>
+                        </label>
+                      </div>
+
+                      <ErrorMessage
+                        name="couponType"
                         component="p"
                         className="text-red-500 text-sm"
                       />

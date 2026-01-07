@@ -1,10 +1,11 @@
-import React, { use, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
 import {
   addDarkstoreMedicines,
   addNewMedicines,
   getCategories,
+  getDarkstoreMedicineById,
   getMedicineById,
   updateDarkstoreMedicines,
   updateMedicines,
@@ -56,7 +57,11 @@ const MedAddMedicines = () => {
     const fetchData = async () => {
       try {
         setLaoding(true);
-        const res = await getMedicineById(id);
+        // const res = await getMedicineById(id);
+        const res =
+          userType === "pharmacy"
+            ? await getMedicineById(id)
+            : await getDarkstoreMedicineById(id);
         const med = res?.data;
 
         setPreviewImages(med.images); // show existing preview
@@ -67,6 +72,7 @@ const MedAddMedicines = () => {
           price: med.price,
           quantity: med.quantity,
           expiryDate: med.expireDate ? med.expireDate.split("T")[0] : "",
+          packingType: med.packingType,
           benefits: med.benefits,
           howToUse: med.howToUse,
           images: med.images, // old URLs, not files
@@ -185,7 +191,7 @@ const MedAddMedicines = () => {
       navigate("/medicines");
     } catch (error) {
       console.error("Error submitting medicine:", error);
-      toast.error("Something went wrong");
+      toast.error(error?.response?.data?.message || "Failed to add medicine");
     }
   };
 
@@ -215,7 +221,7 @@ const MedAddMedicines = () => {
         validationSchema={validationSchema}
         onSubmit={handleSubmit}
       >
-        {({ setFieldValue, values }) => {
+        {({ setFieldValue, values, errors }) => {
           return (
             <Form className="max-w-[90%] mx-auto bg-white shadow-xl rounded-xl p-8">
               {/* Top Section */}
@@ -508,6 +514,7 @@ const MedAddMedicines = () => {
                 <button
                   type="reset"
                   className="w-1/2 p-4 border border-gray-400 rounded-full hover:bg-gray-100 transition"
+                  onClick={() => navigate("/medicines")}
                 >
                   Cancel
                 </button>

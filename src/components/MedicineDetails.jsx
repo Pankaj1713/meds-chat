@@ -4,11 +4,14 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPen } from "@fortawesome/free-solid-svg-icons";
 import { FaTrash } from "react-icons/fa";
 import {
+  deleteDarkstoreMedicines,
   deleteMedicines,
+  getDarkstoreMedicineById,
   getMedicineById,
 } from "../../services/Admin/adminServices"; // ✅ import service
 import { toast } from "react-toastify";
 import { ThreeDots } from "react-loader-spinner";
+import { useSelector } from "react-redux";
 
 const MedicineDetails = () => {
   const { id } = useParams(); // get ID from route
@@ -18,15 +21,18 @@ const MedicineDetails = () => {
   const navigate = useNavigate();
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [selectedMedicineId, setSelectedMedicineId] = useState(null);
+  const userType = useSelector((state) => state?.auth?.userType);
 
   useEffect(() => {
     const fetchMedicineDetails = async () => {
       try {
         setLoading(true);
-        const data = await getMedicineById(id);
+        const data =
+          userType === "pharmacy"
+            ? await getMedicineById(id)
+            : await getDarkstoreMedicineById(id);
         if (data?.data) {
-          // backend me actual medicine object kis key me aa raha hai, uske hisaab se set karo
-          setMedicineData(data.data);
+          setMedicineData(data?.data);
           setError(null);
         } else {
           setError("Medicine data not found.");
@@ -41,12 +47,18 @@ const MedicineDetails = () => {
         setLoading(false);
       }
     };
+
     fetchMedicineDetails();
   }, [id]);
 
   const handleDelete = async () => {
     try {
-      await deleteMedicines({ data: { medicineId: selectedMedicineId } });
+      // await deleteMedicines({ data: { medicineId: selectedMedicineId } });
+      userType === "pharmacy"
+        ? await deleteMedicines({ data: { medicineId: selectedMedicineId } })
+        : await deleteDarkstoreMedicines({
+            data: { medicineId: selectedMedicineId },
+          });
       toast.success("Medicine deleted successfully");
       setShowDeleteModal(false);
       navigate("/medicines");
@@ -198,7 +210,7 @@ const MedicineDetails = () => {
 
               <button
                 onClick={handleDelete}
-                className="px-5 py-2 rounded-full bg-red-500 text-white font-medium"
+                className="px-5 py-2 rounded-full bg-[#298E9E] text-white font-medium"
               >
                 Delete
               </button>

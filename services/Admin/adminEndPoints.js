@@ -8,6 +8,8 @@ export const FILES = "/file-upload";
 export const KYC = "/pharmacy/kyc";
 
 export const ORDERS = "/pharmacy/orders";
+export const DARKSTORE_ORDERS = "/darkstore/orders";
 export const COUPONS = "/pharmacy/coupon";
+export const DARKSTORE_COUPONS = "/darkstore/coupon";
 export const DASHBOARD = "/pharmacy/dashboard";
 export const DARK_STORE_DASHBOARD = "/darkstore/dashboard";

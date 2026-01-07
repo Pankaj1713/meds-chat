@@ -51,7 +51,7 @@ export default function Header({ onMenuClick }) {
           </button>
 
           {/* 👇 Search bar hidden on small screens */}
-          <div className="relative w-full hidden md:block">
+          {/* <div className="relative w-full hidden md:block">
             <input
               type="text"
               placeholder="Search here..."
@@ -59,7 +59,7 @@ export default function Header({ onMenuClick }) {
               onChange={(e) => debouncedSearch(e.target.value)}
             />
             <i className="fa-solid fa-magnifying-glass absolute right-4 top-1/2 -translate-y-1/2 text-[#5F5F5F]"></i>
-          </div>
+          </div> */}
         </div>
 
         {/* Right: Icons + Profile */}

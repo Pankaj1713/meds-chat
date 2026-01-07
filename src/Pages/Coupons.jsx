@@ -1,6 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { deleteCoupon, getCoupon } from "../../services/Admin/adminServices";
+import {
+  changeCouponStatus,
+  changeDarkstoreCouponStatus,
+  deleteCoupon,
+  deleteDarkstoreCoupon,
+  getCoupon,
+  getDarkstoreCoupon,
+} from "../../services/Admin/adminServices";
 import { EllipsisMenu } from "../components/EllipsisMenu";
 
 import Pagination from "../components/Pagiantion";
@@ -12,19 +19,26 @@ const Coupons = () => {
   const navigate = useNavigate();
   const [coupon, setCoupon] = useState();
   const [loading, setLoading] = useState(false);
+  const [currentPage, setCurrentPage] = useState(0);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
+
+  const [totalItems, setTotalItems] = useState(0);
   const [count, setCount] = useState({
     active: 0,
     inactive: 0,
   });
 
   const query = useSelector((state) => state.search.query);
+  const userType = useSelector((state) => state?.auth?.userType);
   const dispatch = useDispatch();
   const getCoupons = async () => {
     try {
       setLoading(true);
 
-      const res = await getCoupon(currentPage, query);
-
+      const res =
+        userType === "pharmacy"
+          ? await getCoupon(currentPage, query)
+          : await getDarkstoreCoupon(currentPage, query);
       setCoupon(res?.data?.coupons);
       setTotalItems(res?.data?.count || 0);
       setCount({
@@ -37,9 +51,7 @@ const Coupons = () => {
       setLoading(false);
     }
   };
-  const [currentPage, setCurrentPage] = useState(0);
-  const [itemsPerPage, setItemsPerPage] = useState(10);
-  const [totalItems, setTotalItems] = useState(0);
+
   useEffect(() => {
     getCoupons();
   }, [currentPage, query]);
@@ -75,13 +87,41 @@ const Coupons = () => {
   };
   const handleDelete = async (couponId) => {
     try {
-      const res = await deleteCoupon(couponId);
+      const res =
+        userType === "pharmacy"
+          ? await deleteCoupon(couponId)
+          : await deleteDarkstoreCoupon(couponId);
       toast.success("Coupon deleted successfully");
       getCoupons();
     } catch (error) {
       console.error("Error deleting coupon:", error);
     }
   };
+
+  const handleStatusVerify = async (id, status) => {
+    try {
+      const payload = {
+        couponId: id,
+        isActive: status,
+      };
+
+      const res =
+        userType === "pharmacy"
+          ? await changeCouponStatus(payload)
+          : await changeDarkstoreCouponStatus(payload);
+      // const res = await changeDarkstoreCouponStatus(payload);
+      if (status === true) {
+        toast.success("coupon activated");
+      } else {
+        toast.success("coupon inactivated");
+      }
+      getCoupons();
+    } catch (error) {
+      console.error(error);
+      toast.error(error?.response?.data?.message);
+    }
+  };
+
   const totalPages = Math.ceil(totalItems / itemsPerPage);
 
   return (
@@ -148,7 +188,7 @@ const Coupons = () => {
             <thead>
               <tr>
                 <th className="text-[16px] font-semibold px-4 py-3 text-left border-b border-[#E5E5E5]">
-                  #
+                  S.NO
                 </th>
                 <th className="text-[16px] font-semibold px-4 py-3 text-left border-b border-[#E5E5E5]">
                   Coupon Title
@@ -246,6 +286,8 @@ const Coupons = () => {
                         <EllipsisMenu
                           onEdit={() => handleEdit(coupon?._id)}
                           onDelete={() => handleDelete(coupon?._id)}
+                          coupon={coupon}
+                          handleStatusVerify={handleStatusVerify}
                         />
                       </div>
                     </td>
@@ -256,30 +298,6 @@ const Coupons = () => {
           </table>
         </div>
 
-        {/* <div className="card-footer clearfix">
-                    <div className="d-flex justify-content-between align-items-center">
-                      <div
-                        className="dataTables_info"
-                        style={{ color: "#298E9E" }}
-                      >
-                        Page {currentPage * itemsPerPage + 1} to{" "}
-                        {totalItems > (currentPage + 1) * itemsPerPage
-                          ? (currentPage + 1) * itemsPerPage
-                          : totalItems}{" "}
-                        of {totalItems} entries
-                      </div>
-                      <div
-                        className="d-flex align-items-center"
-                        style={{ gap: "10px" }}
-                      >
-                        <Pagination
-                          pageCount={totalPages}
-                          pageValue={currentPage}
-                          setPage={setCurrentPage}
-                        />
-                      </div>
-                    </div>
-                  </div> */}
         <div className="border-t px-4 py-3 bg-white">
           <div className="flex justify-between items-center">
             {/* Page Info */}
