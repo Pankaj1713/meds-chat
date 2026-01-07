@@ -1,11 +1,11 @@
-import { use, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import {
   logoutDarkstore,
   logoutPharmacy,
 } from "../../services/Auth/AuthServices";
 import { toast } from "react-toastify";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { logout } from "../store/profileSlice";
 
 const menuItems = [
   { name: "Dashboard", icon: "/dashboard.svg", key: "dashboard", path: "/" },
@@ -35,8 +35,24 @@ export default function SideBar({ collapsed, mobileOpen, onClose }) {
   // const [active, setActive] = useState("dashboard");
   const navigate = useNavigate();
   const location = useLocation();
+  const dispatch = useDispatch();
 
   const userType = useSelector((state) => state?.auth?.userType);
+
+  const handleLogout = async () => {
+    try {
+      userType === "pharmacy"
+        ? await logoutPharmacy()
+        : await logoutDarkstore();
+    } catch (err) {
+      console.error(err);
+      toast.error("Failed to logout. Please try again.");
+    } finally {
+      dispatch(logout());
+      toast.success("Logged out successfully");
+      navigate("/login");
+    }
+  };
 
   return (
     <>
@@ -106,18 +122,7 @@ export default function SideBar({ collapsed, mobileOpen, onClose }) {
             <img src="/logOut.svg" alt="logout" className="w-5 h-5" />
             {!collapsed && (
               <button
-                onClick={async () => {
-                  try {
-                    userType === "pharmacy"
-                      ? await logoutPharmacy()
-                      : await logoutDarkstore();
-                    toast.success("Logged out successfully");
-                    navigate("/login"); // redirect to login
-                  } catch (err) {
-                    console.error(err);
-                    toast.error("Failed to logout. Please try again.");
-                  }
-                }}
+                onClick={handleLogout}
                 className="w-full flex cursor-pointer items-center gap-3 text-[14px] font-semibold"
               >
                 Log Out
