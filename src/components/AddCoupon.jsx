@@ -220,6 +220,7 @@ const AddCoupon = () => {
                         <Field
                           type="date"
                           name="validFrom"
+                          min={new Date().toISOString().split("T")[0]}
                           className="border bg-[#FAF9F9] border-[#E5E5E5] rounded-[50px] font-medium p-4 text-[16px] text-[#5F5F5F]"
                         />
                         <ErrorMessage
@@ -236,6 +237,7 @@ const AddCoupon = () => {
                         <Field
                           type="date"
                           name="validTo"
+                          min={new Date().toISOString().split("T")[0]}
                           className="border bg-[#FAF9F9] border-[#E5E5E5] rounded-[50px] font-medium p-4 text-[16px] text-[#5F5F5F]"
                         />
                         <ErrorMessage
