@@ -75,7 +75,7 @@ const Medicines = () => {
           <div className="flex gap-2 flex-wrap">
             <input
               type="text"
-              placeholder="Search orders..."
+              placeholder="Search medicine..."
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
