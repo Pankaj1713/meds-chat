@@ -293,7 +293,7 @@ const AddCoupon = () => {
                     <div className="flex flex-col sm:flex-row gap-3">
                       <button
                         type="button"
-                        onClick={() => resetForm()}
+                        onClick={() => navigate("/coupons")}
                         className="w-full sm:w-1/2 py-3 border border-[#298E9E] rounded-[100px] text-[14px] font-medium text-[#298E9E]"
                       >
                         Cancel
