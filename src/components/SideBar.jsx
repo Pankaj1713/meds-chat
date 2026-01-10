@@ -9,7 +9,7 @@ import { logout } from "../store/profileSlice";
 
 const menuItems = [
   { name: "Dashboard", icon: "/dashboard.svg", key: "dashboard", path: "/" },
-  { name: "Orders", icon: "/orders.svg", key: "orders", path: "/Orders" },
+  { name: "Orders", icon: "/orders.svg", key: "orders", path: "/orders" },
   {
     name: "Return & Replacement",
     icon: "/replacement.svg",

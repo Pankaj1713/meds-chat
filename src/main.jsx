@@ -116,7 +116,7 @@ function Root() {
               }
             />
             <Route
-              path="/Orders"
+              path="/orders"
               element={
                 <PrivateRoute>
                   <Orders />

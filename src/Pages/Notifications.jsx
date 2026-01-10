@@ -1,8 +1,17 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { getAPI } from "../../services/Admin/adminServices";
 
 const Notifications = () => {
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const getNotification = async () => {
+      const res = await getAPI("/pharmacy/notifications");
+      console.log({ res });
+    };
+    // getNotification();
+  }, []);
 
   // ✅ Dynamic notifications array
   const notifications = [
