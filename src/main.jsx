@@ -1,4 +1,4 @@
-import { StrictMode, useState } from "react";
+import { StrictMode, useEffect, useState } from "react";
 import {
   BrowserRouter,
   Routes,
@@ -45,6 +45,9 @@ import { Provider, useSelector } from "react-redux";
 import { PersistGate } from "redux-persist/integration/react";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { initSocket } from "./socket/index.js";
+import Chat from "./Pages/Chat.jsx";
+import ChatRoom from "./Pages/ChatRoom.jsx";
 
 // ✅ PrivateRoute wrapper
 const PrivateRoute = ({ children }) => {
@@ -55,6 +58,15 @@ const PrivateRoute = ({ children }) => {
 function Root() {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const token = useSelector((state) => state?.auth?.token);
+
+  useEffect(() => {
+    if (token) {
+      initSocket(token);
+      console.log("🔌 Socket initialized globally");
+    }
+  }, [token]);
 
   const location = useLocation();
 
@@ -68,6 +80,7 @@ function Root() {
     "/notifications",
     "/kycdoc",
     "/bankdetailsforsettlement",
+    "/chat",
   ].some((path) => location.pathname.toLowerCase().startsWith(path));
 
   return (
@@ -115,6 +128,24 @@ function Root() {
                 </PrivateRoute>
               }
             />
+
+            <Route
+              path="/chat"
+              element={
+                <PrivateRoute>
+                  <Chat />
+                </PrivateRoute>
+              }
+            >
+              <Route
+                path=":type/:id"
+                element={
+                  <PrivateRoute>
+                    <ChatRoom />
+                  </PrivateRoute>
+                }
+              />
+            </Route>
             <Route
               path="/orders"
               element={

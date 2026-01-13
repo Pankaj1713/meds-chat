@@ -71,10 +71,10 @@ export default function Header({ onMenuClick }) {
               className="bg-[#298E9E1F] p-3 rounded-[6px]"
             />
           </button>
-          <button>
+          <button onClick={() => navigate("/chat")}>
             <img
               src="/message.svg"
-              alt=""
+              alt="Message"
               className="bg-[#298E9E1F] p-3 rounded-[6px]"
             />
           </button>

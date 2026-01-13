@@ -138,20 +138,22 @@ const Orders = () => {
               </thead>
 
               {loading ? (
-                <tr>
-                  <td colSpan="6">
-                    <div className="flex justify-center items-center py-10 w-full">
-                      <ThreeDots
-                        height="60"
-                        width="60"
-                        radius="9"
-                        visible={true}
-                        ariaLabel="loading"
-                        color="#298E9E"
-                      />
-                    </div>
-                  </td>
-                </tr>
+                <tbody>
+                  <tr>
+                    <td colSpan="6">
+                      <div className="flex justify-center items-center py-10 w-full">
+                        <ThreeDots
+                          height="60"
+                          width="60"
+                          radius="9"
+                          visible={true}
+                          ariaLabel="loading"
+                          color="#298E9E"
+                        />
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
               ) : (
                 <tbody>
                   {orders?.length > 0 ? (

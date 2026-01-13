@@ -13,3 +13,5 @@ export const COUPONS = "/pharmacy/coupon";
 export const DARKSTORE_COUPONS = "/darkstore/coupon";
 export const DASHBOARD = "/pharmacy/dashboard";
 export const DARK_STORE_DASHBOARD = "/darkstore/dashboard";
+
+export const GET_CONVERSATION = "/pharmacy/chat/conversation/list";

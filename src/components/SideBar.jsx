@@ -1,4 +1,4 @@
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 import {
   logoutDarkstore,
   logoutPharmacy,
@@ -77,8 +77,9 @@ export default function SideBar({ collapsed, mobileOpen, onClose }) {
           <div className="px-3 py-7 flex gap-2 items-center">
             {!collapsed ? (
               <>
-                <img src="/logoLeft.svg" alt="" />
-                <img src="/logoRight.svg" alt="" />
+                <Link to="/" className="flex items-center gap-2">
+                  <img src="/logo.svg" alt="Logo" />
+                </Link>
               </>
             ) : (
               <img src="/logoLeft.svg" alt="" className="" />
