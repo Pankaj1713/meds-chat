@@ -7,7 +7,10 @@ import {
   Image as ImageIcon,
 } from "lucide-react";
 import { getAPI } from "../../services/Admin/adminServices";
-import { GET_CONVERSATION } from "../../services/Admin/adminEndPoints";
+import {
+  GET_CONVERSATION,
+  GET_DARKSTORE_CONVERSATION,
+} from "../../services/Admin/adminEndPoints";
 import { getAvatarColor } from "../utils/utils";
 import { useSelector } from "react-redux";
 import { getSocket } from "../socket";
@@ -24,6 +27,9 @@ const Chat = () => {
   const [activeTab, setActiveTab] = useState(urlType || "pharmacy");
   const [loading, setLoading] = useState(false);
   const [page, setPage] = useState(0);
+
+  const userType = useSelector((state) => state?.auth?.userType);
+  console.log({ userType });
 
   useEffect(() => {
     if (urlType) setActiveTab(urlType);
@@ -108,7 +114,11 @@ const Chat = () => {
         setLoading(true);
         const currentPage = reset ? 0 : page;
         const url = `${GET_CONVERSATION}?page=${currentPage}&limit=20&userType=${activeTab}`;
-        const res = await getAPI(url);
+        const darkstoreUrl = `${GET_DARKSTORE_CONVERSATION}?page=${currentPage}&limit=20&userType=${activeTab}`;
+        const res =
+          userType === "pharmacy"
+            ? await getAPI(url)
+            : await getAPI(darkstoreUrl);
         if (res?.data) {
           const normalized = res.data.map(normalizeConversation);
           setChats((prev) => (reset ? normalized : [...prev, ...normalized]));

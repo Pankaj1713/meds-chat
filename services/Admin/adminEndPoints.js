@@ -15,3 +15,7 @@ export const DASHBOARD = "/pharmacy/dashboard";
 export const DARK_STORE_DASHBOARD = "/darkstore/dashboard";
 
 export const GET_CONVERSATION = "/pharmacy/chat/conversation/list";
+export const GET__MESSAGES = "/darkstore/chat/conversation/list";
+
+export const GET_DARKSTORE_CONVERSATION = "/darkstore/chat/conversation/list";
+export const GET_DARKSTORE_MESSAGES = "/darkstore/chat/conversation/list";

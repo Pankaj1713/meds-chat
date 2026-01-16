@@ -13,6 +13,10 @@ import { useSelector } from "react-redux";
 import { getAPI, postAPI } from "../../services/Admin/adminServices";
 import { useLocation } from "react-router-dom";
 import { getAvatarColor } from "../utils/utils";
+import {
+  GET_DARKSTORE_MESSAGES,
+  GET__MESSAGES,
+} from "../../services/Admin/adminEndPoints";
 
 const BASE_URL = "https://api.meds15.com";
 const ChatRoom = () => {
@@ -53,8 +57,14 @@ const ChatRoom = () => {
   const fetchHistory = useCallback(async () => {
     try {
       setLoading(true);
-      const url = `doctor/chat/messages?conversationId=${id}&page=0&limit=200`;
-      const res = await getAPI(url);
+      // const url = `doctor/chat/messages?conversationId=${id}&page=0&limit=200`;
+      // const url = `doctor/chat/messages?conversationId=${id}&page=0&limit=200`;
+      const url = `${GET__MESSAGES}?page=${currentPage}&limit=200&conversationId=${id}`;
+      const darkstoreUrl = `${GET_DARKSTORE_MESSAGES}?page=${currentPage}&limit=20&conversationId=${id}`;
+      const res =
+        userType === "pharmacy"
+          ? await getAPI(url)
+          : await getAPI(darkstoreUrl);
       if (res?.data) {
         setMessages(Array.isArray(res.data) ? res.data : []);
       }
